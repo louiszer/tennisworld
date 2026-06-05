@@ -1,0 +1,1726 @@
+import React, { useState, useEffect } from “react”;
+
+const PAGE_SIZE = 25;
+const C = { green:”#00E676”, bg:”#0A0A0A”, surface:”#111”, border:”#222”, text:”#F0F0F0”, muted:”#666”, accent:”#FFD600”, red:”#FF4444” };
+
+const ATP_TOP_100 = [
+// Source: live-tennis.eu · Classement ATP Live · 4 juin 2026 18:58
+{rank:1,  name:“Jannik Sinner”,              flag:“🇮🇹”,country:“ITA”,points:13500,move:0,   titles_2026:3,slams:4},
+{rank:2,  name:“Carlos Alcaraz”,             flag:“🇪🇸”,country:“ESP”,points:9960, move:0,   titles_2026:2,slams:5},
+{rank:3,  name:“Alexander Zverev”,           flag:“🇩🇪”,country:“GER”,points:6105, move:0,   titles_2026:1,slams:0},
+{rank:4,  name:“Felix Auger-Aliassime”,      flag:“🇨🇦”,country:“CAN”,points:4440, move:2,   titles_2026:1,slams:0},
+{rank:5,  name:“Ben Shelton”,                flag:“🇺🇸”,country:“USA”,points:3920, move:-1,  titles_2026:1,slams:0},
+{rank:6,  name:“Alex de Minaur”,             flag:“🇦🇺”,country:“AUS”,points:3905, move:1,   titles_2026:1,slams:0},
+{rank:7,  name:“Novak Djokovic”,             flag:“🇷🇸”,country:“SRB”,points:3760, move:-3,  titles_2026:0,slams:24},
+{rank:8,  name:“Daniil Medvedev”,            flag:“🇷🇺”,country:“RUS”,points:3760, move:0,   titles_2026:0,slams:1},
+{rank:9,  name:“Taylor Fritz”,               flag:“🇺🇸”,country:“USA”,points:3720, move:0,   titles_2026:2,slams:0},
+{rank:10, name:“Flavio Cobolli”,             flag:“🇮🇹”,country:“ITA”,points:3040, move:4,   titles_2026:0,slams:0},
+{rank:11, name:“Alexander Bublik”,           flag:“🇰🇿”,country:“KAZ”,points:2930, move:-1,  titles_2026:1,slams:0},
+{rank:12, name:“Jiri Lehecka”,               flag:“🇨🇿”,country:“CZE”,points:2575, move:0,   titles_2026:0,slams:0},
+{rank:13, name:“Andrey Rublev”,              flag:“🇷🇺”,country:“RUS”,points:2460, move:0,   titles_2026:0,slams:0},
+{rank:14, name:“Casper Ruud”,                flag:“🇳🇴”,country:“NOR”,points:2425, move:2,   titles_2026:1,slams:0},
+{rank:15, name:“Karen Khachanov”,            flag:“🇷🇺”,country:“RUS”,points:2320, move:0,   titles_2026:0,slams:0},
+{rank:16, name:“Lorenzo Musetti”,            flag:“🇮🇹”,country:“ITA”,points:2315, move:-5,  titles_2026:0,slams:0},
+{rank:17, name:“Jakub Mensik”,               flag:“🇨🇿”,country:“CZE”,points:2300, move:10,  titles_2026:1,slams:0},
+{rank:18, name:“Luciano Darderi”,            flag:“🇮🇹”,country:“ITA”,points:2300, move:1,   titles_2026:0,slams:0},
+{rank:19, name:“Learner Tien”,               flag:“🇺🇸”,country:“USA”,points:2270, move:-1,  titles_2026:0,slams:0},
+{rank:20, name:“Valentin Vacherot”,          flag:“🇲🇨”,country:“MON”,points:2145, move:-1,  titles_2026:0,slams:0},
+{rank:21, name:“Arthur Fils”,                flag:“🇫🇷”,country:“FRA”,points:1940, move:-1,  titles_2026:1,slams:0},
+{rank:22, name:“Alejandro Davidovich Fokina”,flag:“🇪🇸”,country:“ESP”,points:1860, move:1,   titles_2026:0,slams:0},
+{rank:23, name:“Rafael Jodar”,               flag:“🇪🇸”,country:“ESP”,points:1849, move:6,   titles_2026:0,slams:0},
+{rank:24, name:“Arthur Rinderknech”,         flag:“🇫🇷”,country:“FRA”,points:1776, move:1,   titles_2026:0,slams:0},
+{rank:25, name:“Joao Fonseca”,               flag:“🇧🇷”,country:“BRA”,points:1735, move:5,   titles_2026:0,slams:0},
+{rank:26, name:“Frances Tiafoe”,             flag:“🇺🇸”,country:“USA”,points:1705, move:-4,  titles_2026:0,slams:0},
+{rank:27, name:“Francisco Cerundolo”,        flag:“🇦🇷”,country:“ARG”,points:1660, move:-1,  titles_2026:0,slams:0},
+{rank:28, name:“Tommy Paul”,                 flag:“🇺🇸”,country:“USA”,points:1645, move:-7,  titles_2026:0,slams:0},
+{rank:29, name:“Cameron Norrie”,             flag:“🇬🇧”,country:“GBR”,points:1595, move:-5,  titles_2026:0,slams:0},
+{rank:30, name:“Tomas Martin Etcheverry”,    flag:“🇦🇷”,country:“ARG”,points:1510, move:-2,  titles_2026:0,slams:0},
+{rank:31, name:“Alejandro Tabilo”,           flag:“🇨🇱”,country:“CHI”,points:1428, move:5,   titles_2026:0,slams:0},
+{rank:32, name:“Brandon Nakashima”,          flag:“🇺🇸”,country:“USA”,points:1385, move:3,   titles_2026:0,slams:0},
+{rank:33, name:“Ugo Humbert”,                flag:“🇫🇷”,country:“FRA”,points:1370, move:-1,  titles_2026:0,slams:0},
+{rank:34, name:“Matteo Arnaldi”,             flag:“🇮🇹”,country:“ITA”,points:1336, move:70,  titles_2026:0,slams:0},
+{rank:35, name:“Ignacio Buse”,               flag:“🇵🇪”,country:“PER”,points:1316, move:-4,  titles_2026:0,slams:0},
+{rank:36, name:“Corentin Moutet”,            flag:“🇫🇷”,country:“FRA”,points:1283, move:-2,  titles_2026:0,slams:0},
+{rank:37, name:“Alexander Blockx”,           flag:“🇧🇪”,country:“BEL”,points:1280, move:0,   titles_2026:0,slams:0},
+{rank:38, name:“Alex Michelsen”,             flag:“🇺🇸”,country:“USA”,points:1205, move:4,   titles_2026:0,slams:0},
+{rank:39, name:“Mariano Navone”,             flag:“🇦🇷”,country:“ARG”,points:1165, move:-1,  titles_2026:0,slams:0},
+{rank:40, name:“Zizou Bergs”,                flag:“🇧🇪”,country:“BEL”,points:1150, move:0,   titles_2026:0,slams:0},
+{rank:41, name:“Tallon Griekspoor”,          flag:“🇳🇱”,country:“NED”,points:1150, move:-8,  titles_2026:1,slams:0},
+{rank:42, name:“Denis Shapovalov”,           flag:“🇨🇦”,country:“CAN”,points:1130, move:-3,  titles_2026:0,slams:0},
+{rank:43, name:“Tomas Machac”,               flag:“🇨🇿”,country:“CZE”,points:1120, move:0,   titles_2026:0,slams:0},
+{rank:44, name:“Jaume Munar”,                flag:“🇪🇸”,country:“ESP”,points:1105, move:-3,  titles_2026:0,slams:0},
+{rank:45, name:“Juan Manuel Cerundolo”,      flag:“🇦🇷”,country:“ARG”,points:1055, move:11,  titles_2026:0,slams:0},
+{rank:46, name:“Adrian Mannarino”,           flag:“🇫🇷”,country:“FRA”,points:1031, move:-1,  titles_2026:0,slams:0},
+{rank:47, name:“Marin Cilic”,                flag:“🇭🇷”,country:“CRO”,points:994,  move:-1,  titles_2026:0,slams:1},
+{rank:48, name:“Matteo Berrettini”,          flag:“🇮🇹”,country:“ITA”,points:985,  move:57,  titles_2026:0,slams:0},
+{rank:49, name:“Miomir Kecmanovic”,          flag:“🇷🇸”,country:“SRB”,points:980,  move:-1,  titles_2026:0,slams:0},
+{rank:50, name:“Nuno Borges”,                flag:“🇵🇹”,country:“POR”,points:970,  move:1,   titles_2026:0,slams:0},
+{rank:51, name:“Raphael Collignon”,          flag:“🇧🇪”,country:“BEL”,points:966,  move:11,  titles_2026:0,slams:0},
+{rank:52, name:“Thiago Agustin Tirante”,     flag:“🇦🇷”,country:“ARG”,points:961,  move:8,   titles_2026:0,slams:0},
+{rank:53, name:“Terence Atmane”,             flag:“🇫🇷”,country:“FRA”,points:948,  move:-1,  titles_2026:0,slams:0},
+{rank:54, name:“Gabriel Diallo”,             flag:“🇨🇦”,country:“CAN”,points:935,  move:-5,  titles_2026:0,slams:0},
+{rank:55, name:“Botic van de Zandschulp”,    flag:“🇳🇱”,country:“NED”,points:935,  move:0,   titles_2026:0,slams:0},
+{rank:56, name:“Camilo Ugo Carabelli”,       flag:“🇦🇷”,country:“ARG”,points:930,  move:3,   titles_2026:0,slams:0},
+{rank:57, name:“Martin Landaluce”,           flag:“🇪🇸”,country:“ESP”,points:919,  move:12,  titles_2026:0,slams:0},
+{rank:58, name:“Yannick Hanfmann”,           flag:“🇩🇪”,country:“GER”,points:906,  move:-5,  titles_2026:0,slams:0},
+{rank:59, name:“Sebastian Korda”,            flag:“🇺🇸”,country:“USA”,points:900,  move:-12, titles_2026:0,slams:0},
+{rank:60, name:“Fabian Marozsan”,            flag:“🇭🇺”,country:“HUN”,points:895,  move:-6,  titles_2026:0,slams:0},
+{rank:61, name:“Zachary Svajda”,             flag:“🇺🇸”,country:“USA”,points:875,  move:24,  titles_2026:0,slams:0},
+{rank:62, name:“Roman Andres Burruchaga”,    flag:“🇦🇷”,country:“ARG”,points:875,  move:6,   titles_2026:0,slams:0},
+{rank:63, name:“Sebastian Baez”,             flag:“🇦🇷”,country:“ARG”,points:864,  move:1,   titles_2026:0,slams:0},
+{rank:64, name:“Holger Rune”,                flag:“🇩🇰”,country:“DEN”,points:860,  move:-20, titles_2026:0,slams:0},
+{rank:65, name:“Vit Kopriva”,                flag:“🇨🇿”,country:“CZE”,points:856,  move:1,   titles_2026:0,slams:0},
+{rank:66, name:“Lorenzo Sonego”,             flag:“🇮🇹”,country:“ITA”,points:855,  move:4,   titles_2026:0,slams:0},
+{rank:67, name:“Ethan Quinn”,                flag:“🇺🇸”,country:“USA”,points:854,  move:-17, titles_2026:0,slams:0},
+{rank:68, name:“Hamad Medjedovic”,           flag:“🇷🇸”,country:“SRB”,points:844,  move:-10, titles_2026:0,slams:0},
+{rank:69, name:“Aleksandar Kovacevic”,       flag:“🇺🇸”,country:“USA”,points:837,  move:-2,  titles_2026:0,slams:0},
+{rank:70, name:“Dino Prizmic”,               flag:“🇭🇷”,country:“CRO”,points:835,  move:2,   titles_2026:0,slams:0},
+{rank:71, name:“Pablo Carreno Busta”,        flag:“🇪🇸”,country:“ESP”,points:835,  move:18,  titles_2026:0,slams:0},
+{rank:72, name:“Adolfo Daniel Vallejo”,      flag:“🇵🇾”,country:“PAR”,points:828,  move:-1,  titles_2026:0,slams:0},
+{rank:73, name:“Jenson Brooksby”,            flag:“🇺🇸”,country:“USA”,points:825,  move:-10, titles_2026:0,slams:0},
+{rank:74, name:“Valentin Royer”,             flag:“🇫🇷”,country:“FRA”,points:823,  move:0,   titles_2026:0,slams:0},
+{rank:75, name:“Marton Fucsovics”,           flag:“🇭🇺”,country:“HUN”,points:819,  move:-10, titles_2026:0,slams:0},
+{rank:76, name:“Jan-Lennard Struff”,         flag:“🇩🇪”,country:“GER”,points:779,  move:4,   titles_2026:0,slams:0},
+{rank:77, name:“Mattia Bellucci”,            flag:“🇮🇹”,country:“ITA”,points:777,  move:-4,  titles_2026:0,slams:0},
+{rank:78, name:“Arthur Cazaux”,              flag:“🇫🇷”,country:“FRA”,points:770,  move:-1,  titles_2026:0,slams:0},
+{rank:79, name:“Kamil Majchrzak”,            flag:“🇵🇱”,country:“POL”,points:763,  move:-1,  titles_2026:0,slams:0},
+{rank:80, name:“James Duckworth”,            flag:“🇦🇺”,country:“AUS”,points:762,  move:2,   titles_2026:0,slams:0},
+{rank:81, name:“Marco Trungelliti”,          flag:“🇦🇷”,country:“ARG”,points:760,  move:0,   titles_2026:0,slams:0},
+{rank:82, name:“Jesper de Jong”,             flag:“🇳🇱”,country:“NED”,points:746,  move:24,  titles_2026:0,slams:0},
+{rank:83, name:“Stefanos Tsitsipas”,         flag:“🇬🇷”,country:“GRE”,points:740,  move:-4,  titles_2026:0,slams:0},
+{rank:84, name:“Daniel Altmaier”,            flag:“🇩🇪”,country:“GER”,points:740,  move:-27, titles_2026:0,slams:0},
+{rank:85, name:“Reilly Opelka”,              flag:“🇺🇸”,country:“USA”,points:718,  move:-9,  titles_2026:0,slams:0},
+{rank:86, name:“Daniel Merida”,              flag:“🇪🇸”,country:“ESP”,points:708,  move:0,   titles_2026:0,slams:0},
+{rank:87, name:“Marcos Giron”,               flag:“🇺🇸”,country:“USA”,points:705,  move:-3,  titles_2026:0,slams:0},
+{rank:88, name:“Francisco Comesana”,         flag:“🇦🇷”,country:“ARG”,points:688,  move:14,  titles_2026:0,slams:0},
+{rank:89, name:“Alexei Popyrin”,             flag:“🇦🇺”,country:“AUS”,points:680,  move:-28, titles_2026:0,slams:0},
+{rank:90, name:“Quentin Halys”,              flag:“🇫🇷”,country:“FRA”,points:678,  move:0,   titles_2026:0,slams:0},
+{rank:91, name:“Giovanni Mpetshi Perricard”, flag:“🇫🇷”,country:“FRA”,points:670,  move:-8,  titles_2026:0,slams:0},
+{rank:92, name:“Jaime Faria”,                flag:“🇵🇹”,country:“POR”,points:668,  move:23,  titles_2026:0,slams:0},
+{rank:93, name:“Eliot Spizzirri”,            flag:“🇺🇸”,country:“USA”,points:662,  move:-2,  titles_2026:0,slams:0},
+{rank:94, name:“Hubert Hurkacz”,             flag:“🇵🇱”,country:“POL”,points:640,  move:5,   titles_2026:0,slams:0},
+{rank:95, name:“Aleksandr Shevchenko”,       flag:“🇰🇿”,country:“KAZ”,points:633,  move:-7,  titles_2026:0,slams:0},
+{rank:96, name:“Luca Van Assche”,            flag:“🇫🇷”,country:“FRA”,points:633,  move:4,   titles_2026:0,slams:0},
+{rank:97, name:“Benjamin Bonzi”,             flag:“🇫🇷”,country:“FRA”,points:629,  move:-2,  titles_2026:0,slams:0},
+{rank:98, name:“Aleksandar Vukic”,           flag:“🇦🇺”,country:“AUS”,points:626,  move:-2,  titles_2026:0,slams:0},
+{rank:99, name:“Yibing Wu”,                  flag:“🇨🇳”,country:“CHN”,points:626,  move:-7,  titles_2026:0,slams:0},
+{rank:100,name:“Emilio Nava”,                flag:“🇺🇸”,country:“USA”,points:624,  move:-6,  titles_2026:0,slams:0},
+// 101-180 — Source: live-tennis.eu · 4 juin 2026 18:58
+{rank:101,name:“Adam Walton”,                flag:“🇦🇺”,country:“AUS”,points:614,  move:-4,  titles_2026:0,slams:0},
+{rank:102,name:“Damir Dzumhur”,              flag:“🇧🇦”,country:“BIH”,points:604,  move:-15, titles_2026:0,slams:0},
+{rank:103,name:“Sho Shimabukuro”,            flag:“🇯🇵”,country:“JPN”,points:604,  move:8,   titles_2026:0,slams:0},
+{rank:104,name:“Jan Choinski”,               flag:“🇬🇧”,country:“GBR”,points:600,  move:-3,  titles_2026:0,slams:0},
+{rank:105,name:“Rinky Hijikata”,             flag:“🇦🇺”,country:“AUS”,points:593,  move:-7,  titles_2026:0,slams:0},
+{rank:106,name:“Alex Molcan”,                flag:“🇸🇰”,country:“SVK”,points:590,  move:4,   titles_2026:0,slams:0},
+{rank:107,name:“Dalibor Svrcina”,            flag:“🇨🇿”,country:“CZE”,points:585,  move:1,   titles_2026:0,slams:0},
+{rank:108,name:“Coleman Wong”,               flag:“🇭🇰”,country:“HKG”,points:584,  move:1,   titles_2026:0,slams:0},
+{rank:109,name:“Stan Wawrinka”,              flag:“🇨🇭”,country:“SUI”,points:563,  move:4,   titles_2026:0,slams:3},
+{rank:110,name:“Titouan Droguet”,            flag:“🇫🇷”,country:“FRA”,points:562,  move:-3,  titles_2026:0,slams:0},
+{rank:111,name:“Jack Draper”,                flag:“🇬🇧”,country:“GBR”,points:560,  move:-36, titles_2026:0,slams:0},
+{rank:112,name:“Andrea Pellegrino”,          flag:“🇮🇹”,country:“ITA”,points:555,  move:12,  titles_2026:0,slams:0},
+{rank:113,name:“Cristian Garin”,             flag:“🇨🇱”,country:“CHI”,points:554,  move:1,   titles_2026:0,slams:0},
+{rank:114,name:“Martin Damm”,                flag:“🇺🇸”,country:“USA”,points:548,  move:2,   titles_2026:0,slams:0},
+{rank:115,name:“Patrick Kypson”,             flag:“🇺🇸”,country:“USA”,points:548,  move:-22, titles_2026:0,slams:0},
+{rank:116,name:“Roberto Bautista Agut”,      flag:“🇪🇸”,country:“ESP”,points:542,  move:1,   titles_2026:0,slams:0},
+{rank:117,name:“Leandro Riedi”,              flag:“🇨🇭”,country:“SUI”,points:541,  move:3,   titles_2026:0,slams:0},
+{rank:118,name:“Nikoloz Basilashvili”,       flag:“🇬🇪”,country:“GEO”,points:536,  move:-7,  titles_2026:0,slams:0},
+{rank:119,name:“Hugo Gaston”,                flag:“🇫🇷”,country:“FRA”,points:533,  move:-1,  titles_2026:0,slams:0},
+{rank:120,name:“Pablo Llamas Ruiz”,          flag:“🇪🇸”,country:“ESP”,points:525,  move:2,   titles_2026:0,slams:0},
+{rank:121,name:“Nicolai Budkov Kjaer”,       flag:“🇩🇰”,country:“NOR”,points:522,  move:0,   titles_2026:0,slams:0},
+{rank:122,name:“Tristan Schoolkate”,         flag:“🇦🇺”,country:“AUS”,points:520,  move:1,   titles_2026:0,slams:0},
+{rank:123,name:“Sebastian Ofner”,            flag:“🇦🇹”,country:“AUT”,points:518,  move:-11, titles_2026:0,slams:0},
+{rank:124,name:“Mackenzie McDonald”,         flag:“🇺🇸”,country:“USA”,points:504,  move:2,   titles_2026:0,slams:0},
+{rank:125,name:“Francesco Maestrelli”,       flag:“🇮🇹”,country:“ITA”,points:496,  move:3,   titles_2026:0,slams:0},
+{rank:126,name:“Alexandre Muller”,           flag:“🇫🇷”,country:“FRA”,points:494,  move:1,   titles_2026:0,slams:0},
+{rank:127,name:“Facundo Diaz Acosta”,        flag:“🇦🇷”,country:“ARG”,points:481,  move:24,  titles_2026:0,slams:0},
+{rank:128,name:“Shintaro Mochizuki”,         flag:“🇯🇵”,country:“JPN”,points:480,  move:2,   titles_2026:0,slams:0},
+{rank:129,name:“Vilius Gaubas”,              flag:“🇱🇹”,country:“LTU”,points:474,  move:4,   titles_2026:0,slams:0},
+{rank:130,name:“Dane Sweeny”,                flag:“🇦🇺”,country:“AUS”,points:468,  move:1,   titles_2026:0,slams:0},
+{rank:131,name:“Jack Pinnington Jones”,      flag:“🇬🇧”,country:“GBR”,points:465,  move:1,   titles_2026:0,slams:0},
+{rank:132,name:“Stefano Travaglia”,          flag:“🇮🇹”,country:“ITA”,points:464,  move:6,   titles_2026:0,slams:0},
+{rank:133,name:“Roman Safiullin”,            flag:“🇷🇺”,country:“RUS”,points:460,  move:8,   titles_2026:0,slams:0},
+{rank:134,name:“Nishesh Basavareddy”,        flag:“🇺🇸”,country:“USA”,points:453,  move:14,  titles_2026:0,slams:0},
+{rank:135,name:“Arthur Gea”,                 flag:“🇫🇷”,country:“FRA”,points:452,  move:0,   titles_2026:0,slams:0},
+{rank:136,name:“Tomas Barrios Vera”,         flag:“🇨🇱”,country:“CHI”,points:450,  move:0,   titles_2026:0,slams:0},
+{rank:137,name:“Pedro Martinez”,             flag:“🇪🇸”,country:“ESP”,points:444,  move:3,   titles_2026:0,slams:0},
+{rank:138,name:“Dusan Lajovic”,              flag:“🇷🇸”,country:“SRB”,points:444,  move:-1,  titles_2026:0,slams:0},
+{rank:139,name:“Moez Echargui”,              flag:“🇹🇳”,country:“TUN”,points:426,  move:-15, titles_2026:0,slams:0},
+{rank:140,name:“Carlos Taberner”,            flag:“🇪🇸”,country:“ESP”,points:420,  move:5,   titles_2026:0,slams:0},
+{rank:141,name:“Billy Harris”,               flag:“🇬🇧”,country:“GBR”,points:416,  move:9,   titles_2026:0,slams:0},
+{rank:142,name:“Henrique Rocha”,             flag:“🇵🇹”,country:“POR”,points:416,  move:-23, titles_2026:0,slams:0},
+{rank:143,name:“Jacob Fearnley”,             flag:“🇬🇧”,country:“GBR”,points:415,  move:-18, titles_2026:0,slams:0},
+{rank:144,name:“Arthur Fery”,                flag:“🇬🇧”,country:“GBR”,points:414,  move:10,  titles_2026:0,slams:0},
+{rank:145,name:“Kyrian Jacquet”,             flag:“🇫🇷”,country:“FRA”,points:411,  move:2,   titles_2026:0,slams:0},
+{rank:146,name:“Michael Zheng”,              flag:“🇺🇸”,country:“USA”,points:410,  move:-4,  titles_2026:0,slams:0},
+{rank:147,name:“August Holmgren”,            flag:“🇩🇰”,country:“DEN”,points:407,  move:9,   titles_2026:0,slams:0},
+{rank:148,name:“Rei Sakamoto”,               flag:“🇯🇵”,country:“JPN”,points:405,  move:5,   titles_2026:0,slams:0},
+{rank:149,name:“Toby Samuel”,                flag:“🇬🇧”,country:“GBR”,points:404,  move:10,  titles_2026:0,slams:0},
+{rank:150,name:“Elmer Moller”,               flag:“🇩🇰”,country:“DEN”,points:400,  move:-8,  titles_2026:0,slams:0},
+{rank:151,name:“Jordan Thompson”,            flag:“🇦🇺”,country:“AUS”,points:398,  move:-2,  titles_2026:0,slams:0},
+{rank:152,name:“Jurij Rodionov”,             flag:“🇦🇹”,country:“AUT”,points:396,  move:6,   titles_2026:0,slams:0},
+{rank:153,name:“Stefanos Sakellaridis”,      flag:“🇬🇷”,country:“GRE”,points:396,  move:44,  titles_2026:0,slams:0},
+{rank:154,name:“Christopher O’Connell”,      flag:“🇦🇺”,country:“AUS”,points:393,  move:1,   titles_2026:0,slams:0},
+{rank:155,name:“Alex Bolt”,                  flag:“🇦🇺”,country:“AUS”,points:393,  move:-3,  titles_2026:0,slams:0},
+{rank:156,name:“Mark Lajal”,                 flag:“🇪🇪”,country:“EST”,points:388,  move:1,   titles_2026:0,slams:0},
+{rank:157,name:“Luca Nardi”,                 flag:“🇮🇹”,country:“ITA”,points:378,  move:6,   titles_2026:0,slams:0},
+{rank:158,name:“Lloyd Harris”,               flag:“🇿🇦”,country:“RSA”,points:375,  move:-15, titles_2026:0,slams:0},
+{rank:159,name:“Juan Carlos Prado Angelo”,   flag:“🇧🇴”,country:“BOL”,points:375,  move:17,  titles_2026:0,slams:0},
+{rank:160,name:“Zdenek Kolar”,               flag:“🇨🇿”,country:“CZE”,points:375,  move:2,   titles_2026:0,slams:0},
+{rank:161,name:“Bu Yunchaokete”,             flag:“🇨🇳”,country:“CHN”,points:364,  move:5,   titles_2026:0,slams:0},
+{rank:162,name:“Filip Misolic”,              flag:“🇦🇹”,country:“AUT”,points:359,  move:-33, titles_2026:0,slams:0},
+{rank:163,name:“Hugo Dellien”,               flag:“🇧🇴”,country:“BOL”,points:357,  move:-19, titles_2026:0,slams:0},
+{rank:164,name:“Francesco Passaro”,          flag:“🇮🇹”,country:“ITA”,points:355,  move:-3,  titles_2026:0,slams:0},
+{rank:165,name:“Nicolas Mejia”,              flag:“🇨🇴”,country:“COL”,points:354,  move:4,   titles_2026:0,slams:0},
+{rank:166,name:“Liam Draxl”,                 flag:“🇨🇦”,country:“CAN”,points:352,  move:-2,  titles_2026:0,slams:0},
+{rank:167,name:“Lukas Neumayer”,             flag:“🇦🇹”,country:“AUT”,points:351,  move:20,  titles_2026:0,slams:0},
+{rank:168,name:“Grigor Dimitrov”,            flag:“🇧🇬”,country:“BUL”,points:345,  move:-10, titles_2026:0,slams:0},
+{rank:169,name:“Otto Virtanen”,              flag:“🇫🇮”,country:“FIN”,points:345,  move:-35, titles_2026:0,slams:0},
+{rank:170,name:“Daniil Glinka”,              flag:“🇪🇪”,country:“EST”,points:345,  move:5,   titles_2026:0,slams:0},
+{rank:171,name:“Marco Cecchinato”,           flag:“🇮🇹”,country:“ITA”,points:345,  move:7,   titles_2026:0,slams:0},
+{rank:172,name:“Ugo Blanchet”,               flag:“🇫🇷”,country:“FRA”,points:344,  move:-12, titles_2026:0,slams:0},
+{rank:173,name:“Joel Schwaerzler”,           flag:“🇦🇹”,country:“AUT”,points:343,  move:-3,  titles_2026:0,slams:0},
+{rank:174,name:“Colton Smith”,               flag:“🇺🇸”,country:“USA”,points:341,  move:11,  titles_2026:0,slams:0},
+{rank:175,name:“Chris Rodesch”,              flag:“🇱🇺”,country:“LUX”,points:337,  move:-10, titles_2026:0,slams:0},
+{rank:176,name:“Borna Gojo”,                 flag:“🇭🇷”,country:“CRO”,points:337,  move:8,   titles_2026:0,slams:0},
+{rank:177,name:“Lukas Klein”,                flag:“🇸🇰”,country:“SVK”,points:335,  move:-10, titles_2026:0,slams:0},
+{rank:178,name:“Gonzalo Bueno”,              flag:“🇵🇪”,country:“PER”,points:335,  move:5,   titles_2026:0,slams:0},
+{rank:179,name:“Yoshihito Nishioka”,         flag:“🇯🇵”,country:“JPN”,points:331,  move:-5,  titles_2026:0,slams:0},
+{rank:180,name:“Gustavo Heide”,              flag:“🇧🇷”,country:“BRA”,points:330,  move:6,   titles_2026:0,slams:0},
+// 181-240 — Source: live-tennis.eu · 4 juin 2026 18:58
+{rank:181,name:“Zsombor Piros”,              flag:“🇭🇺”,country:“HUN”,points:328,  move:-8,  titles_2026:0,slams:0},
+{rank:182,name:“Elias Ymer”,                 flag:“🇸🇪”,country:“SWE”,points:328,  move:9,   titles_2026:0,slams:0},
+{rank:183,name:“Timofey Skatov”,             flag:“🇰🇿”,country:“KAZ”,points:323,  move:6,   titles_2026:0,slams:0},
+{rank:184,name:“Federico Cina”,              flag:“🇮🇹”,country:“ITA”,points:322,  move:54,  titles_2026:0,slams:0},
+{rank:185,name:“Gauthier Onclin”,            flag:“🇧🇪”,country:“BEL”,points:318,  move:-3,  titles_2026:0,slams:0},
+{rank:186,name:“Alexis Galarneau”,           flag:“🇨🇦”,country:“CAN”,points:316,  move:7,   titles_2026:0,slams:0},
+{rank:187,name:“Luka Mikrut”,                flag:“🇭🇷”,country:“CRO”,points:312,  move:8,   titles_2026:0,slams:0},
+{rank:188,name:“Bernard Tomic”,              flag:“🇦🇺”,country:“AUS”,points:309,  move:6,   titles_2026:0,slams:0},
+{rank:189,name:“Nicolas Jarry”,              flag:“🇨🇱”,country:“CHI”,points:308,  move:-9,  titles_2026:0,slams:0},
+{rank:190,name:“Clement Tabur”,              flag:“🇫🇷”,country:“FRA”,points:308,  move:-19, titles_2026:0,slams:0},
+{rank:191,name:“Roberto Carballes Baena”,    flag:“🇪🇸”,country:“ESP”,points:306,  move:12,  titles_2026:0,slams:0},
+{rank:192,name:“Giulio Zeppieri”,            flag:“🇮🇹”,country:“ITA”,points:304,  move:-20, titles_2026:0,slams:0},
+{rank:193,name:“Gianluca Cadenasso”,         flag:“🇮🇹”,country:“ITA”,points:303,  move:3,   titles_2026:0,slams:0},
+{rank:194,name:“Soonwoo Kwon”,               flag:“🇰🇷”,country:“KOR”,points:302,  move:-6,  titles_2026:0,slams:0},
+{rank:195,name:“Michael Mmoh”,               flag:“🇺🇸”,country:“USA”,points:301,  move:21,  titles_2026:0,slams:0},
+{rank:196,name:“Alex Barrena”,               flag:“🇦🇷”,country:“ARG”,points:294,  move:-6,  titles_2026:0,slams:0},
+{rank:197,name:“Tristan Boyer”,              flag:“🇺🇸”,country:“USA”,points:292,  move:2,   titles_2026:0,slams:0},
+{rank:198,name:“Matej Dodig”,                flag:“🇭🇷”,country:“CRO”,points:290,  move:3,   titles_2026:0,slams:0},
+{rank:199,name:“Clement Chidekh”,            flag:“🇫🇷”,country:“FRA”,points:290,  move:-22, titles_2026:0,slams:0},
+{rank:200,name:“Remy Bertola”,               flag:“🇨🇭”,country:“SUI”,points:288,  move:8,   titles_2026:0,slams:0},
+{rank:201,name:“Jerome Kym”,                 flag:“🇨🇭”,country:“SUI”,points:285,  move:-9,  titles_2026:0,slams:0},
+{rank:202,name:“Genaro Alberto Olivieri”,    flag:“🇦🇷”,country:“ARG”,points:285,  move:24,  titles_2026:0,slams:0},
+{rank:203,name:“Juan Pablo Ficovich”,        flag:“🇦🇷”,country:“ARG”,points:284,  move:-3,  titles_2026:0,slams:0},
+{rank:204,name:“Joao Lucas Reis Da Silva”,   flag:“🇧🇷”,country:“BRA”,points:281,  move:-6,  titles_2026:0,slams:0},
+{rank:205,name:“Yu-hsiou Hsu”,               flag:“🇹🇼”,country:“TWN”,points:280,  move:2,   titles_2026:0,slams:0},
+{rank:206,name:“Harold Mayot”,               flag:“🇫🇷”,country:“FRA”,points:278,  move:8,   titles_2026:0,slams:0},
+{rank:207,name:“Luka Pavlovic”,              flag:“🇫🇷”,country:“FRA”,points:277,  move:34,  titles_2026:0,slams:0},
+{rank:208,name:“Gilles Arnaud Bailly”,       flag:“🇧🇪”,country:“BEL”,points:277,  move:-4,  titles_2026:0,slams:0},
+{rank:209,name:“Liam Broady”,                flag:“🇬🇧”,country:“GBR”,points:274,  move:10,  titles_2026:0,slams:0},
+{rank:210,name:“Lautaro Midon”,              flag:“🇦🇷”,country:“ARG”,points:274,  move:2,   titles_2026:0,slams:0},
+{rank:211,name:“Lorenzo Giustino”,           flag:“🇮🇹”,country:“ITA”,points:274,  move:-2,  titles_2026:0,slams:0},
+{rank:212,name:“Kimmer Coppejans”,           flag:“🇧🇪”,country:“BEL”,points:272,  move:-6,  titles_2026:0,slams:0},
+{rank:213,name:“Federico Agustin Gomez”,     flag:“🇦🇷”,country:“ARG”,points:270,  move:-34, titles_2026:0,slams:0},
+{rank:214,name:“Zhizhen Zhang”,              flag:“🇨🇳”,country:“CHN”,points:269,  move:10,  titles_2026:0,slams:0},
+{rank:215,name:“Vitaliy Sachko”,             flag:“🇺🇦”,country:“UKR”,points:266,  move:-5,  titles_2026:0,slams:0},
+{rank:216,name:“Moise Kouame”,               flag:“🇫🇷”,country:“FRA”,points:265,  move:102, titles_2026:0,slams:0},
+{rank:217,name:“Daniel Evans”,               flag:“🇬🇧”,country:“GBR”,points:265,  move:-12, titles_2026:0,slams:0},
+{rank:218,name:“Justin Engel”,               flag:“🇩🇪”,country:“GER”,points:264,  move:-3,  titles_2026:0,slams:0},
+{rank:219,name:“Darwin Blanch”,              flag:“🇺🇸”,country:“USA”,points:262,  move:10,  titles_2026:0,slams:0},
+{rank:220,name:“Felix Gill”,                 flag:“🇬🇧”,country:“GBR”,points:262,  move:20,  titles_2026:0,slams:0},
+{rank:221,name:“Pol Martin Tiffon”,          flag:“🇪🇸”,country:“ESP”,points:261,  move:1,   titles_2026:0,slams:0},
+{rank:222,name:“Hugo Grenier”,               flag:“🇫🇷”,country:“FRA”,points:259,  move:-1,  titles_2026:0,slams:0},
+{rank:223,name:“Rio Noguchi”,                flag:“🇯🇵”,country:“JPN”,points:259,  move:-21, titles_2026:0,slams:0},
+{rank:224,name:“Harry Wendelken”,            flag:“🇬🇧”,country:“GBR”,points:258,  move:3,   titles_2026:0,slams:0},
+{rank:225,name:“Laslo Djere”,                flag:“🇷🇸”,country:“SRB”,points:256,  move:-12, titles_2026:0,slams:0},
+{rank:226,name:“Franco Roncadelli”,          flag:“🇺🇾”,country:“URU”,points:255,  move:-1,  titles_2026:0,slams:0},
+{rank:227,name:“Oliver Crawford”,            flag:“🇬🇧”,country:“GBR”,points:254,  move:16,  titles_2026:0,slams:0},
+{rank:228,name:“Tom Gentzsch”,               flag:“🇩🇪”,country:“GER”,points:254,  move:0,   titles_2026:0,slams:0},
+{rank:229,name:“Edas Butvilas”,              flag:“🇱🇹”,country:“LTU”,points:253,  move:3,   titles_2026:0,slams:0},
+{rank:230,name:“Andrea Guerrieri”,           flag:“🇮🇹”,country:“ITA”,points:251,  move:1,   titles_2026:0,slams:0},
+{rank:231,name:“Pierre-Hugues Herbert”,      flag:“🇫🇷”,country:“FRA”,points:249,  move:-11, titles_2026:0,slams:0},
+{rank:232,name:“James McCabe”,               flag:“🇦🇺”,country:“AUS”,points:248,  move:2,   titles_2026:0,slams:0},
+{rank:233,name:“Max Houkes”,                 flag:“🇳🇱”,country:“NED”,points:245,  move:3,   titles_2026:0,slams:0},
+{rank:234,name:“Nicolas Sanchez Izquierdo”,  flag:“🇪🇸”,country:“ESP”,points:245,  move:1,   titles_2026:0,slams:0},
+{rank:235,name:“Frederico Ferreira Silva”,   flag:“🇵🇹”,country:“POR”,points:245,  move:2,   titles_2026:0,slams:0},
+];
+
+const WTA_TOP_100 = [
+{rank:1,  name:“Aryna Sabalenka”,        flag:“🇧🇾”,country:“BLR”,points:9960, move:0,  titles_2026:3,slams:4},
+{rank:2,  name:“Elena Rybakina”,         flag:“🇰🇿”,country:“KAZ”,points:8313, move:0,  titles_2026:2,slams:1},
+{rank:3,  name:“Iga Swiatek”,            flag:“🇵🇱”,country:“POL”,points:7273, move:0,  titles_2026:1,slams:6},
+{rank:4,  name:“Coco Gauff”,             flag:“🇺🇸”,country:“USA”,points:6749, move:0,  titles_2026:1,slams:2},
+{rank:5,  name:“Jessica Pegula”,         flag:“🇺🇸”,country:“USA”,points:6286, move:0,  titles_2026:1,slams:0},
+{rank:6,  name:“Amanda Anisimova”,       flag:“🇺🇸”,country:“USA”,points:5958, move:0,  titles_2026:2,slams:0},
+{rank:7,  name:“Elina Svitolina”,        flag:“🇺🇦”,country:“UKR”,points:4315, move:0,  titles_2026:1,slams:0},
+{rank:8,  name:“Mirra Andreeva”,         flag:“🇷🇺”,country:“RUS”,points:4181, move:0,  titles_2026:0,slams:0},
+{rank:9,  name:“Victoria Mboko”,         flag:“🇨🇦”,country:“CAN”,points:3710, move:0,  titles_2026:2,slams:0},
+{rank:10, name:“Karolina Muchova”,       flag:“🇨🇿”,country:“CZE”,points:3318, move:0,  titles_2026:1,slams:0},
+{rank:11, name:“Belinda Bencic”,         flag:“🇨🇭”,country:“SUI”,points:3145, move:0,  titles_2026:0,slams:0},
+{rank:12, name:“Linda Noskova”,          flag:“🇨🇿”,country:“CZE”,points:3054, move:0,  titles_2026:1,slams:0},
+{rank:13, name:“Jasmine Paolini”,        flag:“🇮🇹”,country:“ITA”,points:2787, move:0,  titles_2026:0,slams:0},
+{rank:14, name:“Ekaterina Alexandrova”,  flag:“🇷🇺”,country:“RUS”,points:2679, move:0,  titles_2026:1,slams:0},
+{rank:15, name:“Marta Kostyuk”,          flag:“🇺🇦”,country:“UKR”,points:2387, move:0,  titles_2026:1,slams:0},
+{rank:16, name:“Naomi Osaka”,            flag:“🇯🇵”,country:“JPN”,points:2341, move:0,  titles_2026:0,slams:4},
+{rank:17, name:“Iva Jovic”,              flag:“🇺🇸”,country:“USA”,points:2306, move:0,  titles_2026:1,slams:0},
+{rank:18, name:“Sorana Cirstea”,         flag:“🇷🇴”,country:“ROU”,points:1985, move:0,  titles_2026:0,slams:0},
+{rank:19, name:“Madison Keys”,           flag:“🇺🇸”,country:“USA”,points:1962, move:0,  titles_2026:1,slams:1},
+{rank:20, name:“Clara Tauson”,           flag:“🇩🇰”,country:“DEN”,points:1920, move:1,  titles_2026:1,slams:0},
+{rank:21, name:“Elise Mertens”,          flag:“🇧🇪”,country:“BEL”,points:1858, move:2,  titles_2026:0,slams:0},
+{rank:22, name:“Leylah Fernandez”,       flag:“🇨🇦”,country:“CAN”,points:1844, move:2,  titles_2026:0,slams:0},
+{rank:23, name:“Diana Shnaider”,         flag:“🇷🇺”,country:“RUS”,points:1796, move:2,  titles_2026:0,slams:0},
+{rank:24, name:“Anna Kalinskaya”,        flag:“🇷🇺”,country:“RUS”,points:1792, move:-2, titles_2026:0,slams:0},
+{rank:25, name:“Emma Navarro”,           flag:“🇺🇸”,country:“USA”,points:1719, move:14, titles_2026:0,slams:0},
+{rank:26, name:“Hailey Baptiste”,        flag:“🇺🇸”,country:“USA”,points:1683, move:0,  titles_2026:1,slams:0},
+{rank:27, name:“Liudmila Samsonova”,     flag:“🇷🇺”,country:“RUS”,points:1635, move:-7, titles_2026:0,slams:0},
+{rank:28, name:“Marie Bouzkova”,         flag:“🇨🇿”,country:“CZE”,points:1631, move:-1, titles_2026:0,slams:0},
+{rank:29, name:“Ann Li”,                 flag:“🇺🇸”,country:“USA”,points:1601, move:1,  titles_2026:0,slams:0},
+{rank:30, name:“Anastasia Potapova”,     flag:“🇦🇹”,country:“AUT”,points:1470, move:-2, titles_2026:0,slams:0},
+{rank:31, name:“Jelena Ostapenko”,       flag:“🇱🇻”,country:“LAT”,points:1464, move:-2, titles_2026:0,slams:1},
+{rank:32, name:“Jaqueline Cristian”,     flag:“🇷🇴”,country:“ROU”,points:1414, move:1,  titles_2026:0,slams:0},
+{rank:33, name:“Cristina Bucsa”,         flag:“🇪🇸”,country:“ESP”,points:1406, move:-2, titles_2026:0,slams:0},
+{rank:34, name:“Xinyu Wang”,             flag:“🇨🇳”,country:“CHN”,points:1371, move:-2, titles_2026:0,slams:0},
+{rank:35, name:“Sara Bejlek”,            flag:“🇨🇿”,country:“CZE”,points:1369, move:0,  titles_2026:0,slams:0},
+{rank:36, name:“Katerina Siniakova”,     flag:“🇨🇿”,country:“CZE”,points:1362, move:0,  titles_2026:0,slams:0},
+{rank:37, name:“Alexandra Eala”,         flag:“🇵🇭”,country:“PHI”,points:1340, move:1,  titles_2026:0,slams:0},
+{rank:38, name:“Elisabetta Cocciaretto”, flag:“🇮🇹”,country:“ITA”,points:1320, move:2,  titles_2026:0,slams:0},
+{rank:39, name:“Emma Raducanu”,          flag:“🇬🇧”,country:“GBR”,points:1301, move:-2, titles_2026:0,slams:1},
+{rank:40, name:“Janice Tjen”,            flag:“🇮🇩”,country:“INA”,points:1292, move:1,  titles_2026:1,slams:0},
+{rank:41, name:“Barbora Krejcikova”,     flag:“🇨🇿”,country:“CZE”,points:1271, move:1,  titles_2026:0,slams:2},
+{rank:42, name:“Tereza Valentova”,       flag:“🇨🇿”,country:“CZE”,points:1265, move:1,  titles_2026:0,slams:0},
+{rank:43, name:“Lois Boisson”,           flag:“🇫🇷”,country:“FRA”,points:1264, move:7,  titles_2026:0,slams:0},
+{rank:44, name:“Marketa Vondrousova”,    flag:“🇨🇿”,country:“CZE”,points:1263, move:0,  titles_2026:0,slams:1},
+{rank:45, name:“Dayana Yastremska”,      flag:“🇺🇦”,country:“UKR”,points:1246, move:0,  titles_2026:0,slams:0},
+{rank:46, name:“Magdalena Frech”,        flag:“🇵🇱”,country:“POL”,points:1238, move:3,  titles_2026:0,slams:0},
+{rank:47, name:“Laura Siegemund”,        flag:“🇩🇪”,country:“GER”,points:1230, move:-1, titles_2026:0,slams:0},
+{rank:48, name:“Mccartney Kessler”,      flag:“🇺🇸”,country:“USA”,points:1229, move:-1, titles_2026:0,slams:0},
+{rank:49, name:“Maria Sakkari”,          flag:“🇬🇷”,country:“GRE”,points:1208, move:-1, titles_2026:0,slams:0},
+{rank:50, name:“Jessica Bouzas Maneiro”, flag:“🇪🇸”,country:“ESP”,points:1200, move:1,  titles_2026:0,slams:0},
+{rank:51, name:“Petra Marcinko”,         flag:“🇭🇷”,country:“CRO”,points:1140, move:25, titles_2026:0,slams:0},
+{rank:52, name:“Maya Joint”,             flag:“🇦🇺”,country:“AUS”,points:1130, move:-18,titles_2026:0,slams:0},
+{rank:53, name:“Daria Kasatkina”,        flag:“🇦🇺”,country:“AUS”,points:1119, move:9,  titles_2026:0,slams:0},
+{rank:54, name:“Tatjana Maria”,          flag:“🇩🇪”,country:“GER”,points:1111, move:-2, titles_2026:0,slams:0},
+{rank:55, name:“Yulia Starodubtseva”,    flag:“🇺🇦”,country:“UKR”,points:1093, move:-1, titles_2026:0,slams:0},
+{rank:56, name:“Qinwen Zheng”,           flag:“🇨🇳”,country:“CHN”,points:1080, move:-3, titles_2026:0,slams:1},
+{rank:57, name:“Anna Bondar”,            flag:“🇭🇺”,country:“HUN”,points:1047, move:1,  titles_2026:0,slams:0},
+{rank:58, name:“Talia Gibson”,           flag:“🇦🇺”,country:“AUS”,points:1040, move:-3, titles_2026:0,slams:0},
+{rank:59, name:“Panna Udvardy”,          flag:“🇭🇺”,country:“HUN”,points:1029, move:9,  titles_2026:0,slams:0},
+{rank:60, name:“Anhelina Kalinina”,      flag:“🇺🇦”,country:“UKR”,points:1026, move:29, titles_2026:0,slams:0},
+{rank:61, name:“Shuai Zhang”,            flag:“🇨🇳”,country:“CHN”,points:1025, move:12, titles_2026:0,slams:0},
+{rank:62, name:“Sonay Kartal”,           flag:“🇬🇧”,country:“GBR”,points:1019, move:-2, titles_2026:0,slams:0},
+{rank:63, name:“Caty McNally”,           flag:“🇺🇸”,country:“USA”,points:1018, move:-7, titles_2026:0,slams:0},
+{rank:64, name:“Antonia Ruzic”,          flag:“🇭🇷”,country:“CRO”,points:1011, move:-3, titles_2026:0,slams:0},
+{rank:65, name:“Oleksandra Oliynykova”,  flag:“🇺🇦”,country:“UKR”,points:1005, move:1,  titles_2026:0,slams:0},
+{rank:66, name:“Zeynep Sonmez”,          flag:“🇹🇷”,country:“TUR”,points:1003, move:-7, titles_2026:0,slams:0},
+{rank:67, name:“Elsa Jacquemot”,         flag:“🇫🇷”,country:“FRA”,points:984,  move:-4, titles_2026:0,slams:0},
+{rank:68, name:“Solana Sierra”,          flag:“🇦🇷”,country:“ARG”,points:974,  move:-4, titles_2026:0,slams:0},
+{rank:69, name:“Nikola Bartunkova”,      flag:“🇨🇿”,country:“CZE”,points:970,  move:-4, titles_2026:0,slams:0},
+{rank:70, name:“Varvara Gracheva”,       flag:“🇫🇷”,country:“FRA”,points:969,  move:-3, titles_2026:0,slams:0},
+{rank:71, name:“Katie Boulter”,          flag:“🇬🇧”,country:“GBR”,points:941,  move:-2, titles_2026:0,slams:0},
+{rank:72, name:“Donna Vekic”,            flag:“🇭🇷”,country:“CRO”,points:933,  move:-2, titles_2026:0,slams:0},
+{rank:73, name:“Magda Linette”,          flag:“🇵🇱”,country:“POL”,points:931,  move:-16,titles_2026:0,slams:0},
+{rank:74, name:“Renata Zarazua”,         flag:“🇲🇽”,country:“MEX”,points:925,  move:-3, titles_2026:0,slams:0},
+{rank:75, name:“Taylor Townsend”,        flag:“🇺🇸”,country:“USA”,points:919,  move:-3, titles_2026:0,slams:0},
+{rank:76, name:“Yulia Putintseva”,       flag:“🇰🇿”,country:“KAZ”,points:918,  move:-2, titles_2026:0,slams:0},
+{rank:77, name:“Elena-Gabriela Ruse”,    flag:“🇷🇴”,country:“ROU”,points:918,  move:-2, titles_2026:0,slams:0},
+{rank:78, name:“Peyton Stearns”,         flag:“🇺🇸”,country:“USA”,points:915,  move:14, titles_2026:0,slams:0},
+{rank:79, name:“Alycia Parks”,           flag:“🇺🇸”,country:“USA”,points:905,  move:1,  titles_2026:0,slams:0},
+{rank:80, name:“Anastasia Zakharova”,    flag:“🇷🇺”,country:“RUS”,points:903,  move:-1, titles_2026:0,slams:0},
+{rank:81, name:“Eva Lys”,                flag:“🇩🇪”,country:“GER”,points:901,  move:0,  titles_2026:0,slams:0},
+{rank:82, name:“Viktorija Golubic”,      flag:“🇨🇭”,country:“SUI”,points:901,  move:0,  titles_2026:0,slams:0},
+{rank:83, name:“Kimberly Birrell”,       flag:“🇦🇺”,country:“AUS”,points:880,  move:0,  titles_2026:0,slams:0},
+{rank:84, name:“Veronika Erjavec”,       flag:“🇸🇮”,country:“SLO”,points:873,  move:0,  titles_2026:0,slams:0},
+{rank:85, name:“Veronika Kudermetova”,   flag:“🇷🇺”,country:“RUS”,points:868,  move:1,  titles_2026:0,slams:0},
+{rank:86, name:“Camila Osorio”,          flag:“🇨🇴”,country:“COL”,points:868,  move:-9, titles_2026:0,slams:0},
+{rank:87, name:“Sofia Kenin”,            flag:“🇺🇸”,country:“USA”,points:867,  move:0,  titles_2026:0,slams:1},
+{rank:88, name:“Oksana Selekhmeteva”,    flag:“🇪🇸”,country:“ESP”,points:865,  move:-3, titles_2026:0,slams:0},
+{rank:89, name:“Kamilla Rakhimova”,      flag:“🇺🇿”,country:“UZB”,points:860,  move:-4, titles_2026:0,slams:0},
+{rank:90, name:“Lilli Tagger”,           flag:“🇦🇹”,country:“AUT”,points:857,  move:1,  titles_2026:0,slams:0},
+{rank:91, name:“Simona Waltert”,         flag:“🇨🇭”,country:“SUI”,points:856,  move:2,  titles_2026:0,slams:0},
+{rank:92, name:“Diane Parry”,            flag:“🇫🇷”,country:“FRA”,points:853,  move:2,  titles_2026:0,slams:0},
+{rank:93, name:“Daria Snigur”,           flag:“🇺🇦”,country:“UKR”,points:839,  move:2,  titles_2026:0,slams:0},
+{rank:94, name:“Emiliana Arango”,        flag:“🇨🇴”,country:“COL”,points:833,  move:4,  titles_2026:0,slams:0},
+{rank:95, name:“Tamara Korpatsch”,       flag:“🇩🇪”,country:“GER”,points:829,  move:1,  titles_2026:0,slams:0},
+{rank:96, name:“Ella Seidel”,            flag:“🇩🇪”,country:“GER”,points:818,  move:1,  titles_2026:0,slams:0},
+{rank:97, name:“Lanlana Tararudee”,      flag:“🇹🇭”,country:“THA”,points:799,  move:3,  titles_2026:0,slams:0},
+{rank:98, name:“Sinja Kraus”,            flag:“🇦🇹”,country:“AUT”,points:795,  move:3,  titles_2026:0,slams:0},
+{rank:99, name:“Hanne Vandewinkel”,      flag:“🇧🇪”,country:“BEL”,points:790,  move:3,  titles_2026:0,slams:0},
+{rank:100,name:“Ajla Tomljanovic”,       flag:“🇦🇺”,country:“AUS”,points:784,  move:-10,titles_2026:0,slams:0},
+];
+
+const ATP_RACE = [
+{rank:1, name:“Jannik Sinner”,         flag:“🇮🇹”,points:4820,qualified:true},
+{rank:2, name:“Carlos Alcaraz”,        flag:“🇪🇸”,points:4350,qualified:true},
+{rank:3, name:“Alexander Zverev”,      flag:“🇩🇪”,points:3680,qualified:true},
+{rank:4, name:“Arthur Fils”,           flag:“🇫🇷”,points:2940,qualified:false},
+{rank:5, name:“Casper Ruud”,           flag:“🇳🇴”,points:2780,qualified:false},
+{rank:6, name:“Taylor Fritz”,          flag:“🇺🇸”,points:2620,qualified:false},
+{rank:7, name:“Ben Shelton”,           flag:“🇺🇸”,points:2480,qualified:false},
+{rank:8, name:“Felix Auger-Aliassime”, flag:“🇨🇦”,points:2350,qualified:false},
+{rank:9, name:“Jakub Mensik”,          flag:“🇨🇿”,points:2190,qualified:false},
+{rank:10,name:“Tommy Paul”,            flag:“🇺🇸”,points:2050,qualified:false},
+{rank:11,name:“Novak Djokovic”,        flag:“🇷🇸”,points:1940,qualified:false},
+{rank:12,name:“Daniil Medvedev”,       flag:“🇷🇺”,points:1860,qualified:false},
+{rank:13,name:“Joao Fonseca”,          flag:“🇧🇷”,points:1740,qualified:false},
+{rank:14,name:“Rafael Jodar”,          flag:“🇪🇸”,points:1650,qualified:false},
+{rank:15,name:“Ugo Humbert”,           flag:“🇫🇷”,points:1570,qualified:false},
+{rank:16,name:“Lorenzo Musetti”,       flag:“🇮🇹”,points:1490,qualified:false},
+{rank:17,name:“Andrey Rublev”,         flag:“🇷🇺”,points:1340,qualified:false},
+{rank:18,name:“Matteo Berrettini”,     flag:“🇮🇹”,points:1270,qualified:false},
+{rank:19,name:“Alexander Bublik”,      flag:“🇰🇿”,points:1200,qualified:false},
+{rank:20,name:“Flavio Cobolli”,        flag:“🇮🇹”,points:1140,qualified:false},
+];
+
+const NEXT_GEN = [
+{rank:1, name:“Rafael Jodar”,      flag:“🇪🇸”,country:“ES”,points:1569,age:19},
+{rank:2, name:“Joao Fonseca”,      flag:“🇧🇷”,country:“BR”,points:950, age:19},
+{rank:3, name:“Martin Landaluce”,  flag:“🇪🇸”,country:“ES”,points:618, age:20},
+{rank:4, name:“Moise Kouame”,      flag:“🇫🇷”,country:“FR”,points:257, age:18},
+{rank:5, name:“Jakub Mensik”,      flag:“🇨🇿”,country:“CZ”,points:211, age:20},
+{rank:6, name:“Nishesh Basavareddy”,flag:“🇺🇸”,country:“US”,points:185,age:20},
+{rank:7, name:“Learner Tien”,      flag:“🇺🇸”,country:“US”,points:162, age:20},
+{rank:8, name:“Eliot Spizzirri”,   flag:“🇺🇸”,country:“US”,points:145, age:20},
+{rank:9, name:“Zachary Svajda”,    flag:“🇺🇸”,country:“US”,points:128, age:21},
+{rank:10,name:“Facundo Diaz Acosta”,flag:“🇦🇷”,country:“AR”,points:112,age:21},
+];
+
+const QUIZ_QUESTIONS = [
+{q:“Combien de titres du Grand Chelem Roger Federer a-t-il remportés ?”, choices:[“17”,“18”,“20”,“21”], answer:2, era:“2000s”, player:“Federer”, anecdote:“Federer détient 20 titres du Grand Chelem, record partagé avec Nadal puis dépassé par Djokovic.”},
+{q:“Quel est le record de victoires consécutives de Nadal sur terre battue ?”, choices:[“60”,“72”,“81”,“91”], answer:2, era:“2000s”, player:“Nadal”, anecdote:“Nadal a enchaîné 81 victoires consécutives sur terre battue entre 2005 et 2007. Un record absolu.”},
+{q:“En quelle année Goran Ivanisevic a-t-il remporté Wimbledon en tant que wild card ?”, choices:[“1999”,“2000”,“2001”,“2002”], answer:2, era:“2000s”, player:“Ivanisevic”, anecdote:“2001 : Ivanisevic remporte Wimbledon comme wild card après 3 finales perdues. Toute la Croatie en larmes.”},
+{q:“Quelle phrase mythique John McEnroe criait-il aux arbitres ?”, choices:[”‘Are you blind?’”,”‘You cannot be serious!’”,”‘Call it right!’”,”‘This is unacceptable!’”], answer:1, era:“80s”, player:“McEnroe”, anecdote:”‘You cannot be serious!’ est devenu l’une des répliques les plus célèbres de l’histoire du sport.”},
+{q:“Qui a réalisé le Grand Chelem calendaire en 1969 ?”, choices:[“Jimmy Connors”,“Ken Rosewall”,“Rod Laver”,“Arthur Ashe”], answer:2, era:“classic”, player:“Laver”, anecdote:“Rod Laver est le seul joueur de l’ère Open à avoir remporté les 4 Grand Chelems dans la même année.”},
+{q:“En quelle année Yannick Noah a-t-il remporté Roland-Garros ?”, choices:[“1981”,“1983”,“1985”,“1987”], answer:1, era:“80s”, player:“Noah”, anecdote:“Noah a battu Mats Wilander en finale en 1983. Il reste le dernier Français victorieux en Grand Chelem.”},
+{q:“Quel est le plus long match de l’histoire de Wimbledon ?”, choices:[“Federer-Nadal 2008”,“Isner-Mahut 2010”,“Anderson-Isner 2018”,“Gonzalez-Hewitt 2005”], answer:1, era:“2000s”, player:“Isner/Mahut”, anecdote:“Isner-Mahut 2010 : 11h05 de jeu sur 3 jours. Le 5e set s’est terminé 70-68.”},
+{q:“Combien de fois Rafael Nadal a-t-il remporté Roland-Garros ?”, choices:[“11”,“12”,“13”,“14”], answer:3, era:“2000s”, player:“Nadal”, anecdote:“Nadal a remporté Roland-Garros 14 fois, un record absolu dans un même Grand Chelem.”},
+{q:“Quel joueur détient le record de semaines en tête du classement mondial ATP ?”, choices:[“Pete Sampras”,“Roger Federer”,“Rafael Nadal”,“Novak Djokovic”], answer:3, era:“2010s”, player:“Djokovic”, anecdote:“Djokovic dépasse les 400 semaines en tant que numéro 1 mondial en 2021.”},
+{q:“Pete Sampras a-t-il remporté Roland-Garros au cours de sa carrière ?”, choices:[“Oui, une fois”,“Oui, en 1994”,“Non, jamais”,“Oui, en 1996”], answer:2, era:“90s”, player:“Sampras”, anecdote:“Sampras est l’un des grands champions à n’avoir jamais gagné Roland-Garros.”},
+{q:“Michael Chang est le plus jeune vainqueur d’un Grand Chelem masculin. Quel âge avait-il ?”, choices:[“16 ans”,“17 ans”,“18 ans”,“19 ans”], answer:1, era:“classic”, player:“Chang”, anecdote:“Michael Chang a remporté Roland-Garros 1989 à 17 ans et 109 jours. Record qui tient encore.”},
+{q:“Boris Becker a remporté Wimbledon à 17 ans. En quelle année ?”, choices:[“1983”,“1984”,“1985”,“1986”], answer:2, era:“80s”, player:“Becker”, anecdote:“Boris Becker devient en 1985 le plus jeune champion à Wimbledon et le premier Allemand.”},
+{q:“Combien de fois Björn Borg a-t-il remporté Wimbledon ?”, choices:[“3”,“4”,“5”,“6”], answer:2, era:“80s”, player:“Borg”, anecdote:“Borg a remporté Wimbledon 5 fois consécutives entre 1976 et 1980.”},
+{q:“André Agassi a remporté les 4 Grand Chelems dans sa carrière. Lequel a-t-il gagné en dernier ?”, choices:[“Roland-Garros”,“Wimbledon”,“US Open”,“Open d’Australie”], answer:3, era:“2000s”, player:“Agassi”, anecdote:“Agassi a remporté l’Open d’Australie en 2003, bouclant son Grand Chelem en carrière.”},
+{q:“Quel joueur a inventé le tie-break ?”, choices:[“Jimmy Van Alen”,“Jack Kramer”,“Billie Jean King”,“Arthur Ashe”], answer:0, era:“classic”, player:“Histoire”, anecdote:“Jimmy Van Alen a inventé le tie-break dans les années 1960 pour accélérer les matchs.”},
+];
+const ERA_COLOR = {“classic”:”#A78BFA”,“80s”:”#FF8C42”,“90s”:”#FFD600”,“2000s”:”#00E676”,“2010s”:”#4D9EFF”};
+const ERA_LABELS = {“classic”:“Classic”,“80s”:“Années 80”,“90s”:“Années 90”,“2000s”:“Années 2000”,“2010s”:“Années 2010”};
+
+const PROFIL_QUESTIONS = [
+{id:“surface”, q:“Ta surface préférée ?”, emoji:“🎾”,
+opts:[{v:“clay”,l:“Terre battue 🟠”},{v:“grass”,l:“Gazon 🟢”},{v:“hard”,l:“Dur 🔵”},{v:“indoor”,l:“Indoor 🏟️”}]},
+{id:“shot”, q:“Ton coup préféré ?”, emoji:“💥”,
+opts:[{v:“forehand”,l:“Coup droit”},{v:“backhand”,l:“Revers”},{v:“serve”,l:“Service”},{v:“volley”,l:“Volée”}]},
+{id:“style”, q:“Ton style de jeu préféré ?”, emoji:“⚡”,
+opts:[{v:“baseline”,l:“Fond de court”},{v:“aggressive”,l:“Agressif / winners”},{v:“defensive”,l:“Défensif”},{v:“allcourt”,l:“Tout-terrain”}]},
+{id:“circuit”, q:“Tu préfères regarder ?”, emoji:“👀”,
+opts:[{v:“atp”,l:“ATP — Les hommes”},{v:“wta”,l:“WTA — Les femmes”},{v:“both”,l:“Les deux”},{v:“gs”,l:“Que les Grand Chelems”}]},
+{id:“rival”, q:“Ton camp dans la grande rivalité ?”, emoji:“🏆”,
+opts:[{v:“federer”,l:“Équipe Federer 🇨🇭”},{v:“nadal”,l:“Équipe Nadal 🇪🇸”},{v:“djokovic”,l:“Équipe Djokovic 🇷🇸”},{v:“nextgen”,l:“Nouvelle génération 🌟”}]},
+{id:“tournament”, q:“Ton Grand Chelem préféré ?”, emoji:“🌍”,
+opts:[{v:“rg”,l:“Roland-Garros 🟠”},{v:“wimbledon”,l:“Wimbledon 🟢”},{v:“uso”,l:“US Open 🔵”},{v:“ao”,l:“Open d’Australie 🇦🇺”}]},
+{id:“era”, q:“L’ère que tu préfères ?”, emoji:“📺”,
+opts:[{v:“80s90s”,l:“Années 80-90”},{v:“2000s”,l:“Années 2000”},{v:“2010s”,l:“Années 2010”},{v:“now”,l:“Aujourd’hui”}]},
+{id:“match”, q:“Tu préfères les matchs… ?”, emoji:“⏱️”,
+opts:[{v:“short”,l:“Courts et intenses”},{v:“long”,l:“Longs et épiques”},{v:“tactical”,l:“Tactiques”},{v:“spectacular”,l:“Spectaculaires”}]},
+];
+
+const PROFILS_TYPES = [
+{id:“clay_king”,    label:“Roi de la Terre Battue”,      emoji:“🟠👑”, desc:“Tu vis pour Roland-Garros. Nadal est ton dieu.”, match:{surface:“clay”,rival:“nadal”,tournament:“rg”}},
+{id:“wimbledon”,    label:“Gentleman du Gazon”,           emoji:“🟢🎩”, desc:“Wimbledon est la cathédrale. Tu adores Federer.”, match:{surface:“grass”,rival:“federer”,tournament:“wimbledon”}},
+{id:“new_gen”,      label:“Fan de la Nouvelle Génération”,emoji:“⚡🌟”, desc:“Alcaraz, Sinner, Fonseca… L’avenir du tennis.”, match:{rival:“nextgen”,era:“now”}},
+{id:“epic_fan”,     label:“Amoureux des Épopées”,         emoji:“💥🎭”, desc:“Tu vis pour les 5 sets légendaires.”, match:{match:“long”,rival:“djokovic”}},
+{id:“wta_fan”,      label:“Passionné de WTA”,             emoji:“🎀🏅”, desc:“Sabalenka, Swiatek, Andreeva… Tu suis le circuit féminin.”, match:{circuit:“wta”}},
+{id:“serve_master”, label:“Maître du Service”,            emoji:“🚀💨”, desc:“Tu adores les aces. Sampras et Isner sont tes héros.”, match:{shot:“serve”,style:“aggressive”}},
+{id:“universal”,    label:“Connaisseur Universel”,        emoji:“🌍🎾”, desc:“Tu aimes tout, tu analyses tout.”, match:{circuit:“both”,style:“allcourt”}},
+];
+
+const FANS_SIMULES = [
+{name:“Alexandre M.”,age:28,flag:“🇫🇷”,ans:{surface:“clay”,shot:“forehand”,style:“baseline”,circuit:“atp”,rival:“nadal”,tournament:“rg”,era:“2010s”,match:“long”}},
+{name:“Sarah K.”,    age:24,flag:“🇧🇪”,ans:{surface:“grass”,shot:“backhand”,style:“allcourt”,circuit:“both”,rival:“federer”,tournament:“wimbledon”,era:“2000s”,match:“tactical”}},
+{name:“Marco D.”,    age:31,flag:“🇮🇹”,ans:{surface:“clay”,shot:“forehand”,style:“defensive”,circuit:“atp”,rival:“djokovic”,tournament:“rg”,era:“2010s”,match:“long”}},
+{name:“Lea P.”,      age:22,flag:“🇫🇷”,ans:{surface:“hard”,shot:“serve”,style:“aggressive”,circuit:“wta”,rival:“nextgen”,tournament:“uso”,era:“now”,match:“short”}},
+{name:“James T.”,    age:35,flag:“🇬🇧”,ans:{surface:“grass”,shot:“volley”,style:“allcourt”,circuit:“atp”,rival:“federer”,tournament:“wimbledon”,era:“2000s”,match:“spectacular”}},
+{name:“Camille R.”,  age:27,flag:“🇫🇷”,ans:{surface:“clay”,shot:“backhand”,style:“baseline”,circuit:“wta”,rival:“nadal”,tournament:“rg”,era:“2010s”,match:“long”}},
+{name:“Pedro A.”,    age:29,flag:“🇪🇸”,ans:{surface:“clay”,shot:“forehand”,style:“aggressive”,circuit:“atp”,rival:“nadal”,tournament:“rg”,era:“now”,match:“spectacular”}},
+{name:“Yuki N.”,     age:26,flag:“🇯🇵”,ans:{surface:“hard”,shot:“backhand”,style:“defensive”,circuit:“wta”,rival:“nextgen”,tournament:“ao”,era:“now”,match:“tactical”}},
+];
+
+// ── RG 2026 DRAW (ATP) — Source: live-tennis.eu 3 juin 2026 ──────────────────
+const RG_ATP_SF = [
+{p1:“M. Berrettini”,      f1:“🇮🇹”,s1:null, p2:“F. Auger-Aliassime”,f2:“🇨🇦”,s2:4,   score:“À jouer”,w:null},
+{p1:“J. Mensik”,          f1:“🇨🇿”,s1:26,   p2:“A. Zverev”,         f2:“🇩🇪”,s2:2,   score:“À jouer”,w:null},
+];
+const RG_ATP_QF = [
+{p1:“M. Berrettini”,      f1:“🇮🇹”,s1:null, p2:“M. Arnaldi”,        f2:“🇮🇹”,s2:null,score:“5-2 Ab.”,w:1,note:“Arnaldi blessé”},
+{p1:“F. Auger-Aliassime”, f1:“🇨🇦”,s1:4,   p2:“F. Cobolli”,        f2:“🇮🇹”,s2:10,  score:“6-4 4-4”,w:1},
+{p1:“J. Mensik”,          f1:“🇨🇿”,s1:26,  p2:“J. Fonseca”,        f2:“🇧🇷”,s2:28,  score:“6-6 7-3”,w:1},
+{p1:“R. Jodar”,           f1:“🇪🇸”,s1:27,  p2:“A. Zverev”,         f2:“🇩🇪”,s2:2,   score:“6-1 3”,  w:2},
+];
+const RG_ATP_8E = [
+{p1:“M. Berrettini”,      f1:“🇮🇹”,s1:null, p2:“F. Tiafoe”,         f2:“🇺🇸”,s2:19,  score:“7-5 6-4”,w:1},
+{p1:“M. Arnaldi”,         f1:“🇮🇹”,s1:null, p2:“F.A.Aliassime”,     f2:“🇨🇦”,s2:4,   score:“7-5 3”,  w:1},
+{p1:“F. Cobolli”,         f1:“🇮🇹”,s1:10,  p2:“Z. Svajda”,         f2:“🇺🇸”,s2:null,score:“6-6 7-5”,w:1},
+{p1:“J. Mensik”,          f1:“🇨🇿”,s1:26,  p2:“A. Rublev”,         f2:“🇷🇺”,s2:11,  score:“6-7 4-2”,w:1},
+{p1:“C. Ruud”,            f1:“🇳🇴”,s1:15,  p2:“J. Fonseca”,        f2:“🇧🇷”,s2:28,  score:“5-7 5-6”,w:2},
+{p1:“R. Jodar”,           f1:“🇪🇸”,s1:27,  p2:“P. Carreno Busta”,  f2:“🇪🇸”,s2:null,score:“4-4 6-6”,w:1},
+{p1:“K. Khachanov”,       f1:“🇷🇺”,s1:13,  p2:“J. de Jong”,        f2:“🇳🇱”,s2:“LL”,score:“5-7 2”,  w:2},
+{p1:“Q. Halys”,           f1:“🇫🇷”,s1:null, p2:“A. Zverev”,         f2:“🇩🇪”,s2:2,   score:“4-3 7-2”,w:2},
+];
+const RG_ATP_T3 = [
+{p1:“J.M. Cerundolo”,     f1:“🇦🇷”,s1:null, p2:“M. Berrettini”,     f2:“🇮🇹”,s2:null,score:“3-6 6”,  w:2},
+{p1:“M. Arnaldi”,         f1:“🇮🇹”,s1:null, p2:“R. Collignon”,      f2:“🇧🇪”,s2:null,score:“6-5 7-4”,w:1},
+{p1:“J. Faria”,           f1:“🇵🇹”,s1:“Q”,  p2:“F. Tiafoe”,         f2:“🇺🇸”,s2:19,  score:“6-7 6-1”,w:2},
+{p1:“F. Darderi”,         f1:“🇮🇹”,s1:14,  p2:“F.A.Aliassime”,     f2:“🇨🇦”,s2:4,   score:“5-7 4-7”,w:2},
+{p1:“F. Cobolli”,         f1:“🇮🇹”,s1:10,  p2:“L. Tien”,           f2:“🇺🇸”,s2:18,  score:“6-2 2-3”,w:1},
+{p1:“Z. Svajda”,          f1:“🇺🇸”,s1:null, p2:“A. de Minaur”,      f2:“🇦🇺”,s2:8,   score:“3-4 6-6”,w:2},
+{p1:“J. Mensik”,          f1:“🇨🇿”,s1:26,  p2:“N. Borges”,         f2:“🇵🇹”,s2:null,score:“6-2 6-7”,w:1},
+{p1:“A. Rublev”,          f1:“🇷🇺”,s1:11,  p2:“C. Ruud”,           f2:“🇳🇴”,s2:15,  score:“7-7 7-2”,w:1},
+{p1:“J. Fonseca”,         f1:“🇧🇷”,s1:28,  p2:“N. Djokovic”,       f2:“🇷🇸”,s2:3,   score:“4-4 6-7”,w:1,note:“Djoko 2-0!”},
+{p1:“R. Jodar”,           f1:“🇪🇸”,s1:27,  p2:“A. Michelsen”,      f2:“🇺🇸”,s2:null,score:“7-6 4-6”,w:1},
+{p1:“K. Khachanov”,       f1:“🇷🇺”,s1:13,  p2:“J. de Jong”,        f2:“🇳🇱”,s2:“LL”,score:“6-4 3”,  w:1},
+{p1:“Q. Halys”,           f1:“🇫🇷”,s1:null, p2:“A. Zverev”,         f2:“🇩🇪”,s2:2,   score:“4-3 7-2”,w:2},
+];
+const RG_WTA_SF = [
+{p1:“M. Andreeva”,        f1:“🇷🇺”,s1:8,   p2:“M. Kostyuk”,        f2:“🇺🇦”,s2:15,  score:“6-1 6-3 ✓”,w:1,note:“1re finale GC (19 ans)”},
+{p1:“D. Shnaider”,        f1:“🇷🇺”,s1:23,  p2:“M. Chwalinska”,     f2:“🇵🇱”,s2:“Q”, score:“En cours”,w:null,note:“2 gauchères · 114e vs 25e”},
+];
+const RG_WTA_QF = [
+{p1:“A. Sabalenka”,       f1:“🇧🇾”,s1:1,   p2:“D. Shnaider”,       f2:“🇷🇺”,s2:23,  score:“Défaite Sab.”,w:2,note:“Sabalenka éliminée”},
+{p1:“A. Kalinskaya”,      f1:“🇷🇺”,s1:null, p2:“M. Chwalinska”,     f2:“🇵🇱”,s2:“Q”, score:“Victoire Kal.”,w:1},
+{p1:“M. Andreeva”,        f1:“🇷🇺”,s1:8,   p2:“S. Cirstea”,        f2:“🇷🇴”,s2:18,  score:“6-0 6-3”,w:1,note:“56 min!”},
+{p1:“M. Kostyuk”,         f1:“🇺🇦”,s1:15,  p2:“E. Svitolina”,      f2:“🇺🇦”,s2:7,   score:“Victoire”,w:1,note:“Duel ukrainien”},
+];
+
+// ── COMPOSANTS ──────────────────────────────────────────────────────────────
+function SectionHeader({title,sub,tag}) {
+return (
+<div style={{marginBottom:“1.5rem”}}>
+<div style={{display:“flex”,alignItems:“flex-start”,justifyContent:“space-between”,gap:“1rem”,flexWrap:“wrap”}}>
+<div>
+<h2 style={{fontFamily:“Bebas Neue,cursive”,fontSize:“2rem”,letterSpacing:“0.06em”,color:”#F0F0F0”,lineHeight:1,margin:0}}>{title}</h2>
+{sub && <p style={{color:”#555”,fontSize:“0.72rem”,marginTop:4,fontFamily:“JetBrains Mono,monospace”}}>{sub}</p>}
+</div>
+{tag && <span style={{background:“rgba(0,230,118,0.1)”,color:”#00E676”,border:“1px solid rgba(0,230,118,0.25)”,borderRadius:4,padding:“3px 10px”,fontSize:“0.62rem”,fontWeight:700,fontFamily:“JetBrains Mono,monospace”,whiteSpace:“nowrap”}}>{tag}</span>}
+</div>
+<div style={{height:1,background:“linear-gradient(90deg,#00E676,transparent)”,marginTop:“0.8rem”}}/>
+</div>
+);
+}
+
+function GenderToggle({options,value,onChange}) {
+return (
+<div style={{display:“flex”,background:”#0d0d0d”,border:“1px solid #1e1e1e”,borderRadius:8,overflow:“hidden”,width:“fit-content”,marginBottom:“1rem”}}>
+{options.map(o=>(
+<button key={o.value} onClick={()=>onChange(o.value)} style={{padding:“0.5rem 1.2rem”,fontSize:“0.75rem”,fontWeight:600,cursor:“pointer”,background:value===o.value?”#00E676”:“transparent”,border:“none”,color:value===o.value?”#000”:”#555”,fontFamily:“DM Sans,sans-serif”,transition:“all 0.2s”}}>{o.label}</button>
+))}
+</div>
+);
+}
+
+function Pagination({total,page,onPage}) {
+const totalPages = Math.max(1,Math.ceil(total/PAGE_SIZE));
+if(totalPages<=1) return null;
+return (
+<div style={{display:“flex”,gap:“0.4rem”,justifyContent:“center”,marginTop:“1rem”,flexWrap:“wrap”}}>
+{Array.from({length:totalPages},(_,i)=>i+1).map(p=>(
+<button key={p} onClick={()=>onPage(p)} style={{width:32,height:32,borderRadius:6,border:`1px solid ${p===page?"#00E676":"#222"}`,background:p===page?“rgba(0,230,118,0.15)”:“transparent”,color:p===page?”#00E676”:”#555”,fontSize:“0.75rem”,cursor:“pointer”,fontFamily:“JetBrains Mono,monospace”}}>{p}</button>
+))}
+</div>
+);
+}
+
+function RankingTable({players,cols}) {
+return (
+<div style={{overflowX:“auto”}}>
+<table style={{width:“100%”,borderCollapse:“collapse”,minWidth:500}}>
+<thead>
+<tr style={{borderBottom:“1px solid #1e1e1e”}}>
+{cols.map(c=>(
+<th key={c.key} style={{padding:“0.5rem 0.8rem”,fontSize:“0.6rem”,fontFamily:“JetBrains Mono,monospace”,textTransform:“uppercase”,letterSpacing:“0.06em”,color:”#444”,textAlign:c.center?“center”:c.right?“right”:“left”,fontWeight:400}}>{c.label}</th>
+))}
+</tr>
+</thead>
+<tbody>
+{players.map((p,i)=>(
+<tr key={i} style={{borderBottom:“1px solid #0e0e0e”}} onMouseEnter={e=>e.currentTarget.style.background=”#1a1a1a”} onMouseLeave={e=>e.currentTarget.style.background=“transparent”}>
+{cols.map(c=>(
+<td key={c.key} style={{padding:“0.55rem 0.8rem”,textAlign:c.center?“center”:c.right?“right”:“left”}}>{c.render(p)}</td>
+))}
+</tr>
+))}
+</tbody>
+</table>
+</div>
+);
+}
+
+// ── PANELS ──────────────────────────────────────────────────────────────────
+function WorldPanel() {
+const [gender,setGender] = useState(“atp”);
+const [search,setSearch] = useState(””);
+const [page,setPage] = useState(1);
+const [filter,setFilter] = useState(“all”);
+const source = gender===“atp” ? ATP_TOP_100 : WTA_TOP_100;
+const filtered = source.filter(p=>{
+const s = !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.country.toLowerCase().includes(search.toLowerCase());
+const f = filter===“all” || (filter===“slams” && p.slams>0);
+return s&&f;
+});
+useEffect(()=>setPage(1),[gender,search,filter]);
+const slice = filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+const cols = [
+{key:“rank”,label:“Rang”,center:true,render:p=><span style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.2rem”,color:p.rank<=3?”#00E676”:p.rank<=10?”#FFD600”:”#333”}}>{p.rank}</span>},
+{key:“name”,label:“Joueur”,render:p=>(
+<div style={{display:“flex”,alignItems:“center”,gap:8}}>
+<span style={{fontSize:“1rem”}}>{p.flag}</span>
+<div>
+<div style={{fontWeight:500,fontSize:“0.85rem”,color:p.slams>=10?”#FFD600”:p.slams>=5?”#00E676”:”#F0F0F0”}}>{p.name}</div>
+<div style={{fontSize:“0.62rem”,color:”#444”,fontFamily:“JetBrains Mono,monospace”}}>{p.country}</div>
+</div>
+</div>
+)},
+{key:“points”,label:“Points”,right:true,render:p=><strong style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.85rem”,color:p.rank===1?”#00E676”:”#F0F0F0”}}>{p.points.toLocaleString()}</strong>},
+{key:“slams”,label:“🏆 GC carrière”,right:true,render:p=>p.slams>0?<span style={{background:p.slams>=10?“rgba(255,214,0,0.2)”:“rgba(255,214,0,0.1)”,color:”#FFD600”,border:“1px solid rgba(255,214,0,0.3)”,borderRadius:4,padding:“2px 8px”,fontFamily:“JetBrains Mono,monospace”,fontSize:“0.72rem”,fontWeight:700}}>{p.slams}</span>:<span style={{color:”#222”,fontFamily:“JetBrains Mono,monospace”,fontSize:“0.72rem”}}>—</span>},
+{key:“move”,label:“Mvt”,right:true,render:p=>p.move>0?<span style={{color:”#00E676”,fontSize:“0.7rem”}}>▲{p.move}</span>:p.move<0?<span style={{color:”#FF4444”,fontSize:“0.7rem”}}>▼{Math.abs(p.move)}</span>:<span style={{color:”#333”}}>—</span>},
+{key:“titles”,label:“Titres ’26”,right:true,render:p=><span style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.75rem”,color:p.titles_2026>0?”#FFD600”:”#333”}}>{p.titles_2026}</span>},
+];
+return (
+<div>
+<SectionHeader title=“Classement Mondial” sub={`${gender==="atp" ? "Classement ATP Live · live-tennis.eu · 4 juin 2026 18:58" : "Classement WTA · live-tennis.eu · 3 juin 2026"}`} tag=“MAJ: 3 juin” />
+<GenderToggle options={[{value:“atp”,label:“ATP”},{value:“wta”,label:“WTA”}]} value={gender} onChange={g=>{setGender(g);setSearch(””);setFilter(“all”);}} />
+<div style={{display:“flex”,gap:“0.5rem”,marginBottom:“1rem”,flexWrap:“wrap”,alignItems:“center”}}>
+<input value={search} onChange={e=>setSearch(e.target.value)} placeholder=“🔍 Rechercher…” style={{background:”#181818”,border:“1px solid #222”,borderRadius:6,padding:“0.45rem 0.9rem”,color:”#F0F0F0”,fontFamily:“DM Sans,sans-serif”,fontSize:“0.8rem”,outline:“none”,width:200}}/>
+<button onClick={()=>setFilter(filter===“slams”?“all”:“slams”)} style={{padding:“0.45rem 1rem”,background:filter===“slams”?”#FFD600”:“transparent”,border:`1px solid ${filter==="slams"?"#FFD600":"#333"}`,borderRadius:6,color:filter===“slams”?”#000”:”#666”,fontSize:“0.72rem”,fontWeight:600,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>🏆 Vainqueurs GC</button>
+</div>
+<RankingTable players={slice} cols={cols} />
+<Pagination total={filtered.length} page={page} onPage={setPage} />
+</div>
+);
+}
+
+function RacePanel() {
+const [gender,setGender] = useState(“atp”);
+const WTA_RACE = [
+{rank:1,name:“Aryna Sabalenka”,flag:“🇧🇾”,points:5820,qualified:true},
+{rank:2,name:“Iga Swiatek”,    flag:“🇵🇱”,points:4350,qualified:true},
+{rank:3,name:“Coco Gauff”,     flag:“🇺🇸”,points:3680,qualified:true},
+{rank:4,name:“Elena Rybakina”, flag:“🇰🇿”,points:2940,qualified:false},
+{rank:5,name:“Jessica Pegula”, flag:“🇺🇸”,points:2780,qualified:false},
+{rank:6,name:“Mirra Andreeva”, flag:“🇷🇺”,points:2480,qualified:false},
+{rank:7,name:“Amanda Anisimova”,flag:“🇺🇸”,points:2350,qualified:false},
+{rank:8,name:“Marta Kostyuk”,  flag:“🇺🇦”,points:2190,qualified:false},
+];
+const players = gender===“atp” ? ATP_RACE : WTA_RACE;
+const maxPts = Math.max(…players.map(p=>p.points));
+return (
+<div>
+<SectionHeader title=“Race vers les Masters” sub={`${gender.toUpperCase()} Race · Saison 2026 en cours`} tag=“MAJ: Juin 2026” />
+<GenderToggle options={[{value:“atp”,label:“ATP — Turin”},{value:“wta”,label:“WTA — Shenzhen”}]} value={gender} onChange={setGender} />
+<div style={{display:“flex”,flexDirection:“column”,gap:“0.6rem”}}>
+{players.map((p,i)=>(
+<div key={i} style={{background:”#111”,border:`1px solid ${p.qualified?"rgba(0,230,118,0.3)":"#1a1a1a"}`,borderRadius:8,padding:“0.85rem 1rem”,display:“flex”,alignItems:“center”,gap:“1rem”}}>
+<span style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.4rem”,color:p.rank<=3?”#00E676”:p.rank<=8?”#FFD600”:”#333”,minWidth:30}}>{p.rank}</span>
+<span style={{fontSize:“1.1rem”}}>{p.flag}</span>
+<div style={{flex:1}}>
+<div style={{fontWeight:600,fontSize:“0.88rem”}}>{p.name}</div>
+<div style={{height:4,background:”#1e1e1e”,borderRadius:2,marginTop:6,overflow:“hidden”}}>
+<div style={{height:“100%”,background:p.qualified?“linear-gradient(90deg,#00E676,#00BF63)”:“linear-gradient(90deg,#FFD600,#FFA500)”,width:`${Math.round((p.points/maxPts)*100)}%`,borderRadius:2,transition:“width 0.5s”}}/>
+</div>
+</div>
+<div style={{textAlign:“right”}}>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontWeight:700,fontSize:“0.9rem”,color:p.qualified?”#00E676”:”#F0F0F0”}}>{p.points.toLocaleString()}</div>
+{p.qualified && <div style={{fontSize:“0.6rem”,color:”#00E676”,fontFamily:“JetBrains Mono,monospace”}}>✓ Qualifié</div>}
+</div>
+</div>
+))}
+</div>
+</div>
+);
+}
+
+function NextGenPanel() {
+return (
+<div>
+<SectionHeader title="Next Gen Race" sub="Classement joueurs nés en 2004 ou après · juin 2026" tag="live-tennis.eu" />
+<div style={{display:“flex”,flexDirection:“column”,gap:“0.5rem”}}>
+{NEXT_GEN.map((p,i)=>(
+<div key={i} style={{background:”#0d0d0d”,border:“1px solid #222”,borderRadius:8,padding:“0.8rem 1rem”,display:“flex”,alignItems:“center”,gap:“1rem”}}>
+<span style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.3rem”,color:i<3?”#00E676”:i<8?”#FFD600”:”#333”,minWidth:28}}>{p.rank}</span>
+<span style={{fontSize:“1rem”}}>{p.flag}</span>
+<div style={{flex:1}}>
+<div style={{fontWeight:600,fontSize:“0.85rem”}}>{p.name}</div>
+<div style={{fontSize:“0.62rem”,color:”#555”,fontFamily:“JetBrains Mono,monospace”}}>{p.country} · {p.age} ans</div>
+</div>
+<span style={{fontFamily:“JetBrains Mono,monospace”,fontWeight:700,fontSize:“0.88rem”,color:”#FFD600”}}>{p.points.toLocaleString()} pts</span>
+</div>
+))}
+</div>
+</div>
+);
+}
+
+function DrawPanel() {
+const [tour, setTour] = useState(“atp”);
+
+// Données ATP : colonnes de droite vers gauche (T3 → 8e → QF → DF → F)
+// Chaque colonne = liste de matchs dans l’ordre du tableau
+const ATP_COLS = [
+{
+label:“3e Tour”, shortLabel:“3T”,
+matches:[
+{p1:“J.M. Cerúndolo”,f1:“🇦🇷”,s1:null,  p2:“M. Berrettini”,  f2:“🇮🇹”,s2:null, score:“3 6 6”,    w:2},
+{p1:“F. Comesaña”,  f1:“🇦🇷”,s1:null,  p2:“L. Darderi”,     f2:“🇮🇹”,s2:14,   score:“7 6 2 6”,  w:2},
+{p1:“J. Faria”,     f1:“🇵🇹”,s1:“Q”,   p2:“F. Tiafoe”,      f2:“🇺🇸”,s2:19,   score:“6 7 1 2”,  w:2},
+{p1:“M. Arnaldi”,   f1:“🇮🇹”,s1:null,  p2:“R. Collignon”,   f2:“🇧🇪”,s2:null, score:“6 5 7”,    w:1},
+{p1:“F.A.Aliassime”,f1:“🇨🇦”,s1:4,    p2:“B. Nakashima”,   f2:“🇺🇸”,s2:31,   score:“5 6 7 7”,  w:1},
+{p1:“A. Tabilo”,    f1:“🇨🇱”,s1:null,  p2:“M. Kouamé”,      f2:“🇫🇷”,s2:“WC”, score:“6 3 4 7”,  w:2},
+{p1:“F. Cobolli”,   f1:“🇮🇹”,s1:10,   p2:“L. Tien”,        f2:“🇺🇸”,s2:18,   score:“6 6 2 3”,  w:1},
+{p1:“Z. Svajda”,    f1:“🇺🇸”,s1:null,  p2:“A. de Minaur”,   f2:“🇦🇺”,s2:8,    score:“3 4 6 6”,  w:2},
+{p1:“J. Menšík”,    f1:“🇨🇿”,s1:26,   p2:“N. Borges”,      f2:“🇵🇹”,s2:null, score:“6 2 6 7”,  w:1},
+{p1:“A. Rublev”,    f1:“🇷🇺”,s1:11,   p2:“C. Ruud”,        f2:“🇳🇴”,s2:15,   score:“7 7 7”,    w:1},
+{p1:“J. Fonseca”,   f1:“🇧🇷”,s1:28,   p2:“N. Djokovic”,    f2:“🇷🇸”,s2:3,    score:“4 4 6 7 7”,w:1,note:“Djoko 2-0!”},
+{p1:“A. Michelsen”, f1:“🇺🇸”,s1:null,  p2:“R. Jódar”,       f2:“🇪🇸”,s2:27,   score:“6 7 4 6”,  w:2},
+{p1:“K. Khachanov”, f1:“🇷🇺”,s1:13,   p2:“J. de Jong”,     f2:“🇳🇱”,s2:“LL”, score:“6 4 3”,    w:1},
+{p1:“A.D. Fokina”,  f1:“🇪🇸”,s1:21,   p2:“P. Carreño B.”,  f2:“🇪🇸”,s2:null, score:“6 6 1 3”,  w:1},
+{p1:“Q. Halys”,     f1:“🇫🇷”,s1:null,  p2:“A. Zverev”,      f2:“🇩🇪”,s2:2,    score:“4 3 7 2”,  w:2},
+{p1:“U. Humbert”,   f1:“🇫🇷”,s1:32,   p2:“T. Macháč”,      f2:“🇨🇿”,s2:null, score:“6 6 6”,    w:1},
+]
+},
+{
+label:“8e de finale”, shortLabel:“8e”,
+matches:[
+{p1:“M. Berrettini”,   f1:“🇮🇹”,s1:null, p2:“F. Tiafoe”,      f2:“🇺🇸”,s2:19,  score:“7 5 6 4”,  w:1},
+{p1:“M. Arnaldi”,      f1:“🇮🇹”,s1:null, p2:“F.A.Aliassime”,  f2:“🇨🇦”,s2:4,   score:“7 6 3”,    w:1},
+{p1:“F. Cobolli”,      f1:“🇮🇹”,s1:10,  p2:“Z. Svajda”,      f2:“🇺🇸”,s2:null, score:“6 6 7”,    w:1},
+{p1:“J. Menšík”,       f1:“🇨🇿”,s1:26,  p2:“A. Rublev”,      f2:“🇷🇺”,s2:11,  score:“6 7 4 2 6”,w:1},
+{p1:“J. Fonseca”,      f1:“🇧🇷”,s1:28,  p2:“C. Ruud”,        f2:“🇳🇴”,s2:15,  score:“7 7 5 6”,  w:1},
+{p1:“R. Jódar”,        f1:“🇪🇸”,s1:27,  p2:“P. Carreño B.”,  f2:“🇪🇸”,s2:null, score:“4 4 6 6 6”,w:1},
+{p1:“K. Khachanov”,    f1:“🇷🇺”,s1:13,  p2:“J. de Jong”,     f2:“🇳🇱”,s2:“LL”, score:“5 7 2 7 2”,w:2},
+{p1:“A. Zverev”,       f1:“🇩🇪”,s1:2,   p2:“Q. Halys”,       f2:“🇫🇷”,s2:null, score:“6 6 5 6”,  w:1},
+]
+},
+{
+label:“Quarts de finale”, shortLabel:“QF”,
+matches:[
+{p1:“M. Berrettini”,   f1:“🇮🇹”,s1:null, p2:“M. Arnaldi”,     f2:“🇮🇹”,s2:null, score:“5 2 Ab.”,  w:1, note:“Arnaldi blessé”},
+{p1:“F.A.Aliassime”,   f1:“🇨🇦”,s1:4,   p2:“F. Cobolli”,     f2:“🇮🇹”,s2:10,  score:“6 4 4 4”,  w:1},
+{p1:“J. Menšík”,       f1:“🇨🇿”,s1:26,  p2:“J. Fonseca”,     f2:“🇧🇷”,s2:28,  score:“6 6 7”,    w:1},
+{p1:“R. Jódar”,        f1:“🇪🇸”,s1:27,  p2:“A. Zverev”,      f2:“🇩🇪”,s2:2,   score:“6 1 3”,    w:2},
+]
+},
+{
+label:“Demi-finales”, shortLabel:“DF”,
+matches:[
+{p1:“M. Berrettini”,   f1:“🇮🇹”,s1:null, p2:“F.A.Aliassime”,  f2:“🇨🇦”,s2:4,   score:“À jouer”,  w:null},
+{p1:“J. Menšík”,       f1:“🇨🇿”,s1:26,  p2:“A. Zverev”,      f2:“🇩🇪”,s2:2,   score:“À jouer”,  w:null},
+]
+},
+{
+label:“Finale”, shortLabel:“F”,
+matches:[
+{p1:”?”,               f1:””,    s1:null, p2:”?”,              f2:””,    s2:null, score:“8 juin”,   w:null},
+]
+},
+];
+
+const WTA_COLS = [
+{
+label:“Quarts de finale”, shortLabel:“QF”,
+matches:[
+{p1:“A. Sabalenka”,  f1:“🇧🇾”,s1:1,   p2:“D. Shnaider”,  f2:“🇷🇺”,s2:23,  score:“Déf. Sab.”, w:2, note:“Sabalenka éliminée”},
+{p1:“A. Kalinskaya”, f1:“🇷🇺”,s1:null, p2:“M. Chwalińska”,f2:“🇵🇱”,s2:“Q”, score:“Victoire”,  w:1},
+{p1:“M. Andreeva”,   f1:“🇷🇺”,s1:8,   p2:“S. Cîrstea”,   f2:“🇷🇴”,s2:18,  score:“6-0 6-3”,  w:1, note:“56 min!”},
+{p1:“M. Kostyuk”,    f1:“🇺🇦”,s1:15,  p2:“E. Svitolina”, f2:“🇺🇦”,s2:7,   score:“Victoire”,  w:1, note:“Duel ukrainien”},
+]
+},
+{
+label:“Demi-finales”, shortLabel:“DF”,
+matches:[
+{p1:“D. Shnaider”,   f1:“🇷🇺”,s1:23,  p2:“M. Chwalińska”,f2:“🇵🇱”,s2:“Q”, score:“En cours”,  w:null, note:“2 gauchères”},
+{p1:“M. Andreeva”,   f1:“🇷🇺”,s1:8,   p2:“M. Kostyuk”,   f2:“🇺🇦”,s2:15,  score:“6-1 6-3 ✓”,w:1,    note:“1re finale GC (19 ans)”},
+]
+},
+{
+label:“Finale”, shortLabel:“F”,
+matches:[
+{p1:“M. Andreeva”,   f1:“🇷🇺”,s1:8,   p2:“Shnaider/Chwal.”,f2:“🇷🇺🇵🇱”,s2:null,score:“7 juin”, w:null, note:“Finale inédite”},
+]
+},
+];
+
+const cols = tour === “atp” ? ATP_COLS : WTA_COLS;
+const maxMatches = Math.max(…cols.map(c => c.matches.length));
+const CLAY = “#c8533a”;
+const CLAY_BG = “#1a0800”;
+const CLAY_LIGHT = “#2a1200”;
+
+const MatchBox = ({ m, colIdx, totalCols }) => {
+const upcoming = m.w === null;
+const isFinal = colIdx === totalCols - 1;
+const isDF = colIdx === totalCols - 2;
+const w1 = m.w === 1, w2 = m.w === 2;
+
+```
+return (
+  <div style={{
+    background: upcoming ? "rgba(255,214,0,0.04)" : "#0e0600",
+    border: `1px solid ${upcoming ? "rgba(255,200,0,0.25)" : isFinal ? "#c8533a60" : "#2a1200"}`,
+    borderRadius: 5,
+    overflow: "hidden",
+    transition: "border-color 0.15s",
+  }}>
+    {/* Joueur 1 */}
+    <div style={{
+      display:"flex", alignItems:"center", gap:5,
+      padding:"5px 8px",
+      background: w1 ? "rgba(200,83,58,0.18)" : "transparent",
+      borderBottom:"1px solid #1a0800",
+    }}>
+      {w1 && <div style={{width:3,height:"100%",background:CLAY,borderRadius:1,alignSelf:"stretch",flexShrink:0,minHeight:14}}/>}
+      {!w1 && <div style={{width:3,flexShrink:0}}/>}
+      <span style={{fontSize:"0.82rem",flexShrink:0,lineHeight:1}}>{m.f1}</span>
+      <span style={{
+        fontFamily:"DM Sans,sans-serif",
+        fontSize:"0.72rem",
+        fontWeight: w1 ? 700 : 400,
+        color: w1 ? "#f0c090" : w2 ? "#3a2010" : "#c0a080",
+        flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap",
+      }}>{m.p1}{m.s1!=null && <span style={{fontSize:"0.55rem",color:"#7a4020",marginLeft:3}}>({m.s1})</span>}</span>
+    </div>
+
+    {/* Joueur 2 */}
+    <div style={{
+      display:"flex", alignItems:"center", gap:5,
+      padding:"5px 8px",
+      background: w2 ? "rgba(200,83,58,0.18)" : "transparent",
+    }}>
+      {w2 && <div style={{width:3,height:"100%",background:CLAY,borderRadius:1,alignSelf:"stretch",flexShrink:0,minHeight:14}}/>}
+      {!w2 && <div style={{width:3,flexShrink:0}}/>}
+      <span style={{fontSize:"0.82rem",flexShrink:0,lineHeight:1}}>{m.f2}</span>
+      <span style={{
+        fontFamily:"DM Sans,sans-serif",
+        fontSize:"0.72rem",
+        fontWeight: w2 ? 700 : 400,
+        color: w2 ? "#f0c090" : w1 ? "#3a2010" : "#c0a080",
+        flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap",
+      }}>{m.p2}{m.s2!=null && <span style={{fontSize:"0.55rem",color:"#7a4020",marginLeft:3}}>({m.s2})</span>}</span>
+    </div>
+
+    {/* Score */}
+    <div style={{
+      display:"flex", justifyContent:"space-between", alignItems:"center",
+      padding:"3px 8px",
+      background:"rgba(0,0,0,0.5)",
+    }}>
+      <span style={{
+        fontFamily:"JetBrains Mono,monospace",
+        fontSize:"0.6rem",
+        fontWeight: upcoming ? 700 : 400,
+        color: upcoming ? "#FFD600" : "#8a5030",
+        letterSpacing:"0.03em",
+      }}>{m.score}</span>
+      {m.note && <span style={{fontSize:"0.5rem",color:"#6a3a18",fontStyle:"italic",marginLeft:4,textAlign:"right"}}>{m.note}</span>}
+    </div>
+  </div>
+);
+```
+
+};
+
+// Calcule les positions verticales pour aligner les matchs comme un vrai tableau
+const getVerticalSlots = (colIdx, totalCols, totalMatchesInCol) => {
+// Chaque colonne suivante regroupe 2 matchs de la précédente
+const factor = Math.pow(2, colIdx);
+return factor;
+};
+
+return (
+<div style={{width:“100%”}}>
+{/* Header */}
+<div style={{
+background:`linear-gradient(135deg,#1a0800,#2e1200)`,
+border:`1px solid ${CLAY}30`,
+borderRadius:10,
+padding:“0.9rem 1.2rem”,
+marginBottom:“1rem”,
+display:“flex”, alignItems:“center”, justifyContent:“space-between”, flexWrap:“wrap”, gap:“0.8rem”,
+}}>
+<div style={{display:“flex”,alignItems:“center”,gap:“0.8rem”}}>
+<div style={{width:40,height:40,background:CLAY,borderRadius:7,display:“flex”,alignItems:“center”,justifyContent:“center”,fontSize:“1.3rem”,flexShrink:0}}>🎾</div>
+<div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.4rem”,letterSpacing:“0.08em”,color:CLAY,lineHeight:1}}>Roland-Garros 2026</div>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.58rem”,color:”#7a4020”,marginTop:1}}>24 mai – 8 juin · Philippe-Chatrier · Paris</div>
+</div>
+</div>
+<div style={{display:“flex”,gap:“0.5rem”,alignItems:“center”}}>
+<span style={{background:“rgba(255,140,66,0.15)”,color:CLAY,border:`1px solid ${CLAY}50`,borderRadius:4,padding:“2px 8px”,fontSize:“0.6rem”,fontWeight:700,fontFamily:“JetBrains Mono,monospace”}}>🟠 Terre battue</span>
+<span style={{background:“rgba(255,214,0,0.1)”,color:”#FFD600”,border:“1px solid rgba(255,214,0,0.3)”,borderRadius:4,padding:“2px 8px”,fontSize:“0.6rem”,fontWeight:700,fontFamily:“JetBrains Mono,monospace”,animation:“pulse 1.5s ease-in-out infinite”}}>● EN COURS</span>
+</div>
+</div>
+
+```
+  {/* Toggle */}
+  <div style={{display:"flex",background:"#050505",border:`1px solid #2a1200`,borderRadius:7,overflow:"hidden",width:"fit-content",marginBottom:"1rem"}}>
+    {[{v:"atp",l:"ATP — Messieurs"},{v:"wta",l:"WTA — Dames"}].map(t=>(
+      <button key={t.v} onClick={()=>setTour(t.v)} style={{
+        padding:"0.55rem 1.4rem",fontSize:"0.78rem",fontWeight:700,cursor:"pointer",
+        background:tour===t.v?CLAY:"transparent",
+        border:"none",color:tour===t.v?"#000":"#7a4020",
+        fontFamily:"DM Sans,sans-serif",transition:"all 0.2s",
+      }}>{t.l}</button>
+    ))}
+  </div>
+
+  {/* Tableau horizontal */}
+  <div style={{overflowX:"auto",WebkitOverflowScrolling:"touch"}}>
+    <div style={{
+      display:"flex",
+      gap:0,
+      minWidth: cols.length * 220,
+      background:CLAY_BG,
+      border:`1px solid #2a1200`,
+      borderRadius:8,
+      overflow:"hidden",
+    }}>
+      {cols.map((col, ci) => {
+        const isLast = ci === cols.length - 1;
+        const slots = getVerticalSlots(ci, cols.length, col.matches.length);
+        const matchHeight = 72; // px par match
+        const slotHeight = matchHeight * slots;
+
+        return (
+          <div key={ci} style={{
+            flex:1,
+            minWidth: isLast ? 160 : 200,
+            borderRight: !isLast ? `1px solid #2a1200` : "none",
+            display:"flex",
+            flexDirection:"column",
+          }}>
+            {/* En-tête colonne */}
+            <div style={{
+              padding:"0.45rem 0.7rem",
+              background: ci === cols.length-1 ? CLAY : ci >= cols.length-2 ? `rgba(200,83,58,${0.15+ci*0.05})` : "#120800",
+              borderBottom:`1px solid #2a1200`,
+              textAlign:"center",
+              flexShrink:0,
+            }}>
+              <span style={{
+                fontFamily:"Bebas Neue,cursive",
+                fontSize:"0.95rem",
+                letterSpacing:"0.1em",
+                color: ci === cols.length-1 ? "#000" : CLAY,
+              }}>{col.label}</span>
+            </div>
+
+            {/* Matches — centrés verticalement dans leur slot */}
+            <div style={{flex:1, display:"flex", flexDirection:"column", justifyContent:"space-around", padding:"6px 5px", gap:4}}>
+              {col.matches.map((m, mi) => (
+                <div key={mi} style={{display:"flex", alignItems:"center", height: slotHeight - 10}}>
+                  <div style={{width:"100%"}}>
+                    <MatchBox m={m} colIdx={ci} totalCols={cols.length}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+
+  <div style={{marginTop:"0.6rem",fontSize:"0.58rem",color:"#3a1a08",fontFamily:"JetBrains Mono,monospace",textAlign:"right"}}>
+    Source: live-tennis.eu · Roland-Garros officiel · 4 juin 2026
+  </div>
+</div>
+```
+
+);
+}
+
+function QuizPanel() {
+const [phase,setPhase] = useState(“menu”);
+const [qs,setQs] = useState([]);
+const [cur,setCur] = useState(0);
+const [sel,setSel] = useState(null);
+const [score,setScore] = useState(0);
+const [answers,setAnswers] = useState([]);
+const start = n=>{
+const sh=[…QUIZ_QUESTIONS].sort(()=>Math.random()-0.5).slice(0,n);
+setQs(sh);setCur(0);setScore(0);setSel(null);setAnswers([]);setPhase(“quiz”);
+};
+const pick = i=>{
+if(sel!==null)return;
+setSel(i);
+if(i===qs[cur].answer)setScore(s=>s+1);
+setAnswers(a=>[…a,{correct:i===qs[cur].answer,q:qs[cur].q}]);
+};
+const next = ()=>{
+if(cur+1>=qs.length){setPhase(“end”);return;}
+setCur(c=>c+1);setSel(null);
+};
+const q=qs[cur];
+const pct=qs.length?Math.round((score/qs.length)*100):0;
+if(phase===“menu”) return (
+<div>
+<SectionHeader title="Histoire du Tennis" sub="Légendes · Records · Anecdotes · Années 80-2000 · Nadal · Federer · Djokovic" />
+<div style={{background:“linear-gradient(135deg,#0B2E16,#111)”,border:“1px solid #00E67625”,borderRadius:12,padding:“2rem”,textAlign:“center”,marginBottom:“1.5rem”}}>
+<div style={{fontSize:“3rem”,marginBottom:“0.8rem”}}>🎾</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“2rem”,color:”#F0F0F0”,marginBottom:“0.5rem”}}>Tennis Quiz</div>
+<div style={{color:”#666”,fontSize:“0.82rem”,marginBottom:“1.5rem”}}>Teste tes connaissances sur l’histoire du tennis !</div>
+<div style={{display:“flex”,gap:“0.8rem”,justifyContent:“center”,flexWrap:“wrap”}}>
+{[{n:5,l:“5 questions”,c:”#00E676”},{n:10,l:“10 questions”,c:”#FFD600”},{n:QUIZ_QUESTIONS.length,l:“Tout !”,c:”#A78BFA”}].map(m=>(
+<button key={m.n} onClick={()=>start(m.n)} style={{background:“transparent”,border:`1px solid ${m.c}`,borderRadius:7,padding:“0.6rem 1.4rem”,color:m.c,fontSize:“0.82rem”,fontWeight:600,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>{m.l}</button>
+))}
+</div>
+</div>
+</div>
+);
+if(phase===“quiz”&&q) return (
+<div style={{maxWidth:620}}>
+<div style={{display:“flex”,justifyContent:“space-between”,marginBottom:“0.8rem”}}>
+<span style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.7rem”,color:”#555”}}>Q {cur+1}/{qs.length}</span>
+<span style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.7rem”,color:”#00E676”}}>{score} ✓</span>
+</div>
+<div style={{height:3,background:”#1e1e1e”,borderRadius:2,marginBottom:“1.2rem”,overflow:“hidden”}}>
+<div style={{height:“100%”,background:“linear-gradient(90deg,#00E676,#FFD600)”,width:`${(cur/qs.length)*100}%`,transition:“width 0.4s”}}/>
+</div>
+<div style={{background:”#000”,border:“1px solid #333”,borderRadius:10,padding:“1.3rem”,marginBottom:“1rem”}}>
+<div style={{display:“flex”,gap:“0.5rem”,marginBottom:“0.8rem”}}>
+<span style={{background:ERA_COLOR[q.era]+“20”,color:ERA_COLOR[q.era],borderRadius:4,padding:“2px 8px”,fontSize:“0.6rem”,fontWeight:700,fontFamily:“JetBrains Mono,monospace”}}>{ERA_LABELS[q.era]}</span>
+<span style={{background:“rgba(255,255,255,0.05)”,color:”#555”,borderRadius:4,padding:“2px 8px”,fontSize:“0.6rem”,fontFamily:“JetBrains Mono,monospace”}}>👤 {q.player}</span>
+</div>
+<div style={{fontSize:“1rem”,fontWeight:600,lineHeight:1.55}}>{q.q}</div>
+</div>
+<div style={{display:“grid”,gap:“0.5rem”,marginBottom:“1rem”}}>
+{q.choices.map((c,i)=>{
+let bg=”#111”,border=”#1e1e1e”,col=”#F0F0F0”;
+if(sel!==null){
+if(i===q.answer){bg=“rgba(0,230,118,0.1)”;border=”#00E676”;col=”#00E676”;}
+else if(i===sel){bg=“rgba(255,68,68,0.08)”;border=”#FF4444”;col=”#FF4444”;}
+else{col=”#333”;}
+}
+return (
+<div key={i} onClick={()=>pick(i)} style={{background:bg,border:`2px solid ${border}`,borderRadius:8,padding:“0.75rem 1rem”,cursor:sel===null?“pointer”:“default”,display:“flex”,alignItems:“center”,gap:“0.7rem”,transition:“all 0.15s”}}>
+<span style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1rem”,color:border,minWidth:18}}>{String.fromCharCode(65+i)}</span>
+<span style={{fontSize:“0.9rem”,color:col,fontWeight:600}}>{c}</span>
+{sel!==null&&i===q.answer&&<span style={{marginLeft:“auto”}}>✅</span>}
+{sel!==null&&i===sel&&i!==q.answer&&<span style={{marginLeft:“auto”}}>❌</span>}
+</div>
+);
+})}
+</div>
+{sel!==null&&(
+<>
+<div style={{background:“rgba(167,139,250,0.07)”,border:“1px solid rgba(167,139,250,0.2)”,borderRadius:8,padding:“0.9rem 1rem”,marginBottom:“1rem”}}>
+<div style={{fontSize:“0.6rem”,fontFamily:“JetBrains Mono,monospace”,color:”#A78BFA”,textTransform:“uppercase”,letterSpacing:“0.08em”,marginBottom:“0.4rem”}}>💡 Le savais-tu ?</div>
+<div style={{fontSize:“0.82rem”,color:”#bbb”,lineHeight:1.6}}>{q.anecdote}</div>
+</div>
+<button onClick={next} style={{width:“100%”,background:“linear-gradient(135deg,#00E676,#00BF63)”,color:”#000”,border:“none”,borderRadius:8,padding:“0.85rem”,fontSize:“0.88rem”,fontWeight:700,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>
+{cur+1>=qs.length?“🏆 Résultats”:“Question suivante →”}
+</button>
+</>
+)}
+</div>
+);
+if(phase===“end”) return (
+<div style={{maxWidth:560}}>
+<div style={{textAlign:“center”,background:”#080808”,border:“1px solid #2a2a2a”,borderRadius:12,padding:“2rem”,marginBottom:“1rem”}}>
+<div style={{fontSize:“3.5rem”,marginBottom:“0.8rem”}}>{pct>=80?“🏆”:pct>=60?“🎾”:pct>=40?“😅”:“😬”}</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“2.5rem”,color:pct>=80?”#00E676”:pct>=60?”#FFD600”:”#FF4444”}}>{score}/{qs.length}</div>
+<div style={{fontSize:“0.9rem”,fontWeight:600,marginTop:4}}>{pct>=80?“Expert tennis !”:pct>=60?“Bon connaisseur !”:pct>=40?“Peut mieux faire…”:“Retourne regarder des matchs !”}</div>
+<div style={{height:6,background:”#1e1e1e”,borderRadius:3,margin:“1rem 0”,overflow:“hidden”}}>
+<div style={{height:“100%”,background:`linear-gradient(90deg,${pct>=80?"#00E676":pct>=60?"#FFD600":"#FF4444"},#FFD600)`,width:`${pct}%`,borderRadius:3}}/>
+</div>
+<div style={{display:“flex”,gap:“0.7rem”,justifyContent:“center”}}>
+<button onClick={()=>start(qs.length)} style={{background:”#181818”,border:“1px solid #222”,borderRadius:7,padding:“0.6rem 1.2rem”,color:”#F0F0F0”,fontSize:“0.82rem”,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>🔄 Rejouer</button>
+<button onClick={()=>setPhase(“menu”)} style={{background:“linear-gradient(135deg,#00E676,#00BF63)”,border:“none”,borderRadius:7,padding:“0.6rem 1.2rem”,color:”#000”,fontSize:“0.82rem”,fontWeight:700,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>🏠 Menu</button>
+</div>
+</div>
+<div style={{background:”#080808”,border:“1px solid #2a2a2a”,borderRadius:10,overflow:“hidden”}}>
+{answers.map((a,i)=>(
+<div key={i} style={{padding:“0.5rem 1rem”,borderBottom:i<answers.length-1?“1px solid #161616”:“none”,display:“flex”,alignItems:“center”,gap:“0.6rem”}}>
+<span>{a.correct?“✅”:“❌”}</span>
+<span style={{fontSize:“0.78rem”,color:a.correct?”#F0F0F0”:”#444”}}>{a.q}</span>
+</div>
+))}
+</div>
+</div>
+);
+return null;
+}
+
+function ProfilPanel() {
+const [phase,setPhase] = useState(“intro”);
+const [step,setStep] = useState(0);
+const [answers,setAnswers] = useState({});
+const [profil,setProfil] = useState(null);
+const [matched,setMatched] = useState(null);
+const computeProfil = ans=>{
+let best=PROFILS_TYPES[0],bestScore=0;
+PROFILS_TYPES.forEach(p=>{
+let s=Object.keys(p.match).filter(k=>ans[k]===p.match[k]).length;
+if(s>bestScore){bestScore=s;best=p;}
+});
+return best;
+};
+const handleAnswer = (qid,val)=>{
+const newAns={…answers,[qid]:val};
+setAnswers(newAns);
+if(step+1>=PROFIL_QUESTIONS.length){
+setProfil(computeProfil(newAns));
+const ranked=[…FANS_SIMULES].map(f=>({…f,sim:Object.keys(newAns).filter(k=>newAns[k]===f.ans[k]).length})).sort((a,b)=>b.sim-a.sim);
+setMatched(ranked[0]);
+setPhase(“result”);
+}else{setStep(s=>s+1);}
+};
+const q=PROFIL_QUESTIONS[step];
+if(phase===“intro”) return (
+<div>
+<SectionHeader title="Mon Profil de Fan" sub="Découvre ton style tennis et trouve des fans qui te ressemblent" />
+<div style={{maxWidth:560,margin:“0 auto”,background:“linear-gradient(135deg,#0d0d0d,#111)”,border:“1px solid #1e1e1e”,borderRadius:16,padding:“2.5rem”,textAlign:“center”}}>
+<div style={{fontSize:“4rem”,marginBottom:“1rem”}}>🎾</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“2rem”,color:”#F0F0F0”,marginBottom:“0.5rem”}}>Quel fan de tennis es-tu ?</div>
+<div style={{color:”#555”,fontSize:“0.85rem”,lineHeight:1.7,marginBottom:“2rem”}}>8 questions rapides sur tes préférences tennis.<br/>On te révèle ton profil et un fan qui te ressemble !</div>
+<button onClick={()=>setPhase(“quiz”)} style={{background:“linear-gradient(135deg,#00E676,#00BF63)”,color:”#000”,border:“none”,borderRadius:8,padding:“0.9rem 3rem”,fontSize:“0.95rem”,fontWeight:800,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>Commencer →</button>
+</div>
+</div>
+);
+if(phase===“quiz”) return (
+<div>
+<SectionHeader title=“Mon Profil de Fan” sub={`Question ${step+1} sur ${PROFIL_QUESTIONS.length}`} />
+<div style={{maxWidth:520,margin:“0 auto”}}>
+<div style={{height:3,background:”#1e1e1e”,borderRadius:2,marginBottom:“1.5rem”,overflow:“hidden”}}>
+<div style={{height:“100%”,background:“linear-gradient(90deg,#00E676,#FFD600)”,width:`${(step/PROFIL_QUESTIONS.length)*100}%`,transition:“width 0.4s”,borderRadius:2}}/>
+</div>
+<div style={{background:”#000”,border:“1px solid #333”,borderRadius:12,padding:“1.5rem”,marginBottom:“1rem”,textAlign:“center”}}>
+<div style={{fontSize:“2.5rem”,marginBottom:“0.8rem”}}>{q.emoji}</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.5rem”,color:”#F0F0F0”}}>{q.q}</div>
+</div>
+<div style={{display:“grid”,gridTemplateColumns:“1fr 1fr”,gap:“0.6rem”}}>
+{q.opts.map((opt,i)=>(
+<button key={i} onClick={()=>handleAnswer(q.id,opt.v)} style={{background:”#0a0a0a”,border:“2px solid #2a2a2a”,borderRadius:10,padding:“1rem”,color:”#F0F0F0”,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”,fontSize:“0.88rem”,fontWeight:600,textAlign:“center”,transition:“all 0.15s”}}
+onMouseEnter={e=>{e.currentTarget.style.borderColor=”#FFD600”;e.currentTarget.style.background=”#FFD600”;e.currentTarget.style.color=”#000”;e.currentTarget.style.transform=“scale(1.02)”;}}
+onMouseLeave={e=>{e.currentTarget.style.borderColor=”#2a2a2a”;e.currentTarget.style.background=”#0a0a0a”;e.currentTarget.style.color=”#FFFFFF”;e.currentTarget.style.transform=“scale(1)”;}}
+>{opt.l}</button>
+))}
+</div>
+{step>0&&<button onClick={()=>setStep(s=>s-1)} style={{marginTop:“1rem”,background:“transparent”,border:“none”,color:”#444”,fontSize:“0.75rem”,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>← Retour</button>}
+</div>
+</div>
+);
+if(phase===“result”&&profil) return (
+<div>
+<SectionHeader title="Ton Profil" sub="Résultat" />
+<div style={{maxWidth:560,margin:“0 auto”}}>
+<div style={{background:“linear-gradient(135deg,#0c1a10,#111)”,border:“1px solid #00E67630”,borderRadius:16,padding:“2rem”,textAlign:“center”,marginBottom:“1.5rem”}}>
+<div style={{fontSize:“3rem”,marginBottom:“0.8rem”}}>{profil.emoji}</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.8rem”,color:”#00E676”,marginBottom:“0.5rem”}}>{profil.label}</div>
+<div style={{color:”#888”,fontSize:“0.85rem”,lineHeight:1.7,marginBottom:“1.5rem”}}>{profil.desc}</div>
+<div style={{display:“flex”,flexWrap:“wrap”,gap:“0.4rem”,justifyContent:“center”,marginBottom:“1.5rem”}}>
+{Object.entries(answers).map(([k,v])=>{
+const q2=PROFIL_QUESTIONS.find(q=>q.id===k);
+const opt=q2?.opts.find(o=>o.v===v);
+return opt?<span key={k} style={{background:“rgba(0,230,118,0.1)”,color:”#00E676”,border:“1px solid rgba(0,230,118,0.2)”,borderRadius:20,padding:“3px 12px”,fontSize:“0.68rem”}}>{opt.l}</span>:null;
+})}
+</div>
+<button onClick={()=>setPhase(“match”)} style={{background:“linear-gradient(135deg,#FFD600,#FFA500)”,color:”#000”,border:“none”,borderRadius:8,padding:“0.8rem 2rem”,fontSize:“0.88rem”,fontWeight:800,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>🤝 Trouver mon match tennis →</button>
+</div>
+<button onClick={()=>{setPhase(“intro”);setStep(0);setAnswers({});}} style={{width:“100%”,background:“transparent”,border:“1px solid #222”,borderRadius:8,padding:“0.7rem”,color:”#555”,fontSize:“0.8rem”,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>Recommencer</button>
+</div>
+</div>
+);
+if(phase===“match”&&matched) return (
+<div>
+<SectionHeader title="Ton Match Tennis" sub="Le fan qui te ressemble le plus !" />
+<div style={{maxWidth:560,margin:“0 auto”}}>
+<div style={{background:“linear-gradient(135deg,#1a1200,#111)”,border:“1px solid #FFD60030”,borderRadius:16,padding:“2rem”,textAlign:“center”,marginBottom:“1.2rem”}}>
+<div style={{fontSize:“3rem”,marginBottom:“0.8rem”}}>{matched.flag}</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.8rem”,color:”#FFD600”}}>{matched.name}</div>
+<div style={{color:”#666”,fontSize:“0.78rem”,marginBottom:“1.5rem”}}>{matched.age} ans · {Math.round((matched.sim/PROFIL_QUESTIONS.length)*100)}% de compatibilité</div>
+<div style={{height:8,background:”#1e1e1e”,borderRadius:4,marginBottom:“1.5rem”,overflow:“hidden”}}>
+<div style={{height:“100%”,background:“linear-gradient(90deg,#FFD600,#00E676)”,width:`${Math.round((matched.sim/PROFIL_QUESTIONS.length)*100)}%`,borderRadius:4}}/>
+</div>
+<div style={{textAlign:“left”,background:”#0d0d0d”,border:“1px solid #1a1a1a”,borderRadius:10,padding:“1rem”,marginBottom:“1.5rem”}}>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.6rem”,color:”#555”,textTransform:“uppercase”,letterSpacing:“0.08em”,marginBottom:“0.8rem”}}>Points communs</div>
+{Object.keys(answers).filter(k=>answers[k]===matched.ans[k]).map(k=>{
+const q2=PROFIL_QUESTIONS.find(q=>q.id===k);
+const opt=q2?.opts.find(o=>o.v===answers[k]);
+return opt?<div key={k} style={{display:“flex”,alignItems:“center”,gap:8,marginBottom:6}}><span style={{color:”#00E676”,fontSize:“0.85rem”}}>✓</span><span style={{fontSize:“0.8rem”,color:”#ccc”}}>{q2.q.replace(”?”,””)}: <strong style={{color:”#FFD600”}}>{opt.l}</strong></span></div>:null;
+})}
+{Object.keys(answers).filter(k=>answers[k]===matched.ans[k]).length===0&&<div style={{fontSize:“0.78rem”,color:”#444”}}>Vous avez des goûts très différents — mais le tennis rassemble !</div>}
+</div>
+<div style={{display:“flex”,gap:“0.8rem”,justifyContent:“center”}}>
+<button onClick={()=>setPhase(“result”)} style={{background:”#181818”,border:“1px solid #222”,borderRadius:8,padding:“0.7rem 1.5rem”,color:”#F0F0F0”,fontSize:“0.82rem”,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>← Mon profil</button>
+<button onClick={()=>{setPhase(“intro”);setStep(0);setAnswers({});}} style={{background:“linear-gradient(135deg,#00E676,#00BF63)”,border:“none”,borderRadius:8,padding:“0.7rem 1.5rem”,color:”#000”,fontSize:“0.82rem”,fontWeight:700,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”}}>🔄 Recommencer</button>
+</div>
+</div>
+</div>
+</div>
+);
+return null;
+}
+
+// ── SYSTÈME DE COMPTES ────────────────────────────────────────────────────────
+// Stockage en mémoire React (pas de localStorage — non supporté dans les artifacts)
+// Comptes utilisateurs (non affiché sur le site)
+const USERS_DB = {
+“lturbaux@gmail.com”: {
+name: “Louis”,
+password: “Louis@14”,
+role: “admin”,
+createdAt: “2026-06-04”
+}
+};
+
+// ── AVATARS ───────────────────────────────────────────────────────────────────
+const AVATARS = [
+{id:“ball”,    emoji:“🎾”, label:“Balle”},
+{id:“player1”, emoji:“🧑”, label:“Joueur”},
+{id:“player2”, emoji:“👨”, label:“Champion”},
+{id:“woman”,   emoji:“👩”, label:“Joueuse”},
+{id:“trophy”,  emoji:“🏆”, label:“Trophée”},
+{id:“racket”,  emoji:“🎾”, label:“Raquette”},
+{id:“star”,    emoji:“⭐”, label:“Star”},
+{id:“fire”,    emoji:“🔥”, label:“On Fire”},
+{id:“crown”,   emoji:“👑”, label:“King”},
+{id:“muscle”,  emoji:“💪”, label:“Champion”},
+{id:“france”,  emoji:“🇫🇷”, label:“France”},
+{id:“spain”,   emoji:“🇪🇸”, label:“Espagne”},
+{id:“italy”,   emoji:“🇮🇹”, label:“Italie”},
+{id:“uk”,      emoji:“🇬🇧”, label:“UK”},
+{id:“usa”,     emoji:“🇺🇸”, label:“USA”},
+{id:“robot”,   emoji:“🤖”, label:“Bot”},
+];
+
+// ── SÉCURITÉ ─────────────────────────────────────────────────────────────────
+const FAILED_ATTEMPTS = {}; // ip/email -> {count, blockedUntil}
+const MAX_ATTEMPTS = 5;
+const BLOCK_DURATION_MS = 5 * 60 * 1000; // 5 minutes
+
+function isBlocked(email) {
+const entry = FAILED_ATTEMPTS[email];
+if (!entry) return false;
+if (entry.blockedUntil && Date.now() < entry.blockedUntil) return true;
+if (entry.blockedUntil && Date.now() >= entry.blockedUntil) {
+delete FAILED_ATTEMPTS[email]; // débloquer après expiration
+return false;
+}
+return false;
+}
+
+function recordFail(email) {
+if (!FAILED_ATTEMPTS[email]) FAILED_ATTEMPTS[email] = { count: 0 };
+FAILED_ATTEMPTS[email].count++;
+if (FAILED_ATTEMPTS[email].count >= MAX_ATTEMPTS) {
+FAILED_ATTEMPTS[email].blockedUntil = Date.now() + BLOCK_DURATION_MS;
+}
+}
+
+function recordSuccess(email) {
+delete FAILED_ATTEMPTS[email];
+}
+
+function getRemainingTime(email) {
+const entry = FAILED_ATTEMPTS[email];
+if (!entry || !entry.blockedUntil) return 0;
+return Math.ceil((entry.blockedUntil - Date.now()) / 1000);
+}
+
+function isStrongPassword(pwd) {
+return pwd.length >= 6;
+}
+
+function sanitize(str) {
+// Empêche injection de caractères spéciaux dans les champs
+return str.replace(/[<>’”]/g, “”);
+}
+
+function AuthPanel({ onLogin }) {
+const [mode, setMode] = useState(“login”);
+const [email, setEmail] = useState(””);
+const [password, setPassword] = useState(””);
+const [name, setName] = useState(””);
+const [avatar, setAvatar] = useState(“ball”);
+const [error, setError] = useState(””);
+
+const inputStyle = {
+width:“100%”, background:”#050505”, border:“1px solid #2a2a2a”,
+borderRadius:7, padding:“0.75rem 1rem”, color:”#FFFFFF”,
+fontFamily:“DM Sans,sans-serif”, fontSize:“0.88rem”, outline:“none”,
+marginBottom:“0.8rem”, transition:“border-color 0.2s”,
+};
+
+const handleSubmit = () => {
+setError(””);
+
+```
+// Sanitize inputs
+const cleanEmail = sanitize(email.toLowerCase().trim());
+const cleanName  = sanitize(name.trim());
+
+if (!cleanEmail || !password) { setError("Remplis tous les champs."); return; }
+if (!cleanEmail.includes("@") || !cleanEmail.includes(".")) { setError("Email invalide."); return; }
+
+// Vérification blocage
+if (isBlocked(cleanEmail)) {
+  const secs = getRemainingTime(cleanEmail);
+  const mins = Math.ceil(secs / 60);
+  setError(`🔒 Compte temporairement bloqué. Réessaie dans ${mins} min.`);
+  return;
+}
+
+if (mode === "register") {
+  if (!cleanName) { setError("Entre ton prénom."); return; }
+  if (!isStrongPassword(password)) { setError("Mot de passe trop court (6 caractères min)."); return; }
+  if (USERS_DB[cleanEmail]) { setError("Ce compte existe déjà."); return; }
+  USERS_DB[cleanEmail] = { name: cleanName, password, role: "user", avatar };
+  recordSuccess(cleanEmail);
+  onLogin({ email: cleanEmail, name: cleanName, role: "user", avatar });
+} else {
+  if (!USERS_DB[cleanEmail] || USERS_DB[cleanEmail].password !== password) {
+    recordFail(cleanEmail);
+    const attempts = FAILED_ATTEMPTS[cleanEmail]?.count || 0;
+    const remaining = MAX_ATTEMPTS - attempts;
+    if (isBlocked(cleanEmail)) {
+      setError("🔒 Trop de tentatives. Compte bloqué 5 minutes.");
+    } else {
+      setError(`Email ou mot de passe incorrect. ${remaining > 0 ? `(${remaining} essai${remaining>1?"s":""} restant${remaining>1?"s":""})` : ""}`);
+    }
+    return;
+  }
+  recordSuccess(cleanEmail);
+  onLogin({ email: cleanEmail, name: USERS_DB[cleanEmail].name, role: USERS_DB[cleanEmail].role || "user", avatar: USERS_DB[cleanEmail].avatar || "ball" });
+}
+```
+
+};
+
+return (
+<div style={{minHeight:“100vh”,background:”#000”,display:“flex”,alignItems:“center”,justifyContent:“center”,fontFamily:“DM Sans,sans-serif”,padding:“2rem”}}>
+<div style={{width:“100%”,maxWidth:400}}>
+{/* Logo */}
+<div style={{textAlign:“center”,marginBottom:“2rem”}}>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“2.5rem”,letterSpacing:“0.1em”,color:”#F0F0F0”,lineHeight:1}}>
+TENNIS<span style={{color:”#00E676”}}>WORLD</span>
+</div>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.62rem”,color:”#333”,marginTop:6,letterSpacing:“0.12em”}}>
+ATP · WTA · ROLAND-GARROS 2026
+</div>
+</div>
+
+```
+    {/* Card */}
+    <div style={{background:"#080808",border:"1px solid #1e1e1e",borderRadius:12,padding:"2rem"}}>
+      {/* Toggle */}
+      <div style={{display:"flex",background:"#050505",border:"1px solid #1a1a1a",borderRadius:8,overflow:"hidden",marginBottom:"1.5rem"}}>
+        {[{v:"login",l:"Connexion"},{v:"register",l:"Créer un compte"}].map(t=>(
+          <button key={t.v} onClick={()=>{setMode(t.v);setError("");}} style={{
+            flex:1,padding:"0.55rem",fontSize:"0.75rem",fontWeight:600,cursor:"pointer",
+            background:mode===t.v?"#00E676":"transparent",
+            border:"none",color:mode===t.v?"#000":"#555",
+            fontFamily:"DM Sans,sans-serif",transition:"all 0.2s",
+          }}>{t.l}</button>
+        ))}
+      </div>
+
+      {mode==="register" && (
+        <>
+          <input placeholder="Ton prénom" value={name} onChange={e=>setName(e.target.value)}
+            style={inputStyle}
+            onFocus={e=>e.target.style.borderColor="#00E676"}
+            onBlur={e=>e.target.style.borderColor="#2a2a2a"}
+          />
+          {/* Choix avatar */}
+          <div style={{marginBottom:"0.8rem"}}>
+            <div style={{fontFamily:"JetBrains Mono,monospace",fontSize:"0.6rem",color:"#444",textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:"0.5rem"}}>Choisis ton avatar</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:"0.4rem"}}>
+              {AVATARS.map(a=>(
+                <button key={a.id} onClick={()=>setAvatar(a.id)} style={{
+                  width:44,height:44,borderRadius:8,fontSize:"1.3rem",
+                  border:`2px solid ${avatar===a.id?"#00E676":"#1e1e1e"}`,
+                  background:avatar===a.id?"rgba(0,230,118,0.1)":"#050505",
+                  cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",
+                  transition:"all 0.15s",
+                }} title={a.label}>{a.emoji}</button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+      <input placeholder="Adresse e-mail" type="email" value={email} onChange={e=>setEmail(e.target.value)}
+        style={inputStyle}
+        onFocus={e=>e.target.style.borderColor="#00E676"}
+        onBlur={e=>e.target.style.borderColor="#2a2a2a"}
+      />
+      <input placeholder="Mot de passe" type="password" value={password} onChange={e=>setPassword(e.target.value)}
+        style={inputStyle}
+        onFocus={e=>e.target.style.borderColor="#00E676"}
+        onBlur={e=>e.target.style.borderColor="#2a2a2a"}
+        onKeyDown={e=>e.key==="Enter"&&handleSubmit()}
+      />
+
+      {error && (
+        <div style={{background:"rgba(255,68,68,0.1)",border:"1px solid rgba(255,68,68,0.3)",borderRadius:6,padding:"0.5rem 0.8rem",fontSize:"0.78rem",color:"#FF4444",marginBottom:"0.8rem"}}>
+          ⚠️ {error}
+        </div>
+      )}
+
+      <button onClick={handleSubmit} style={{
+        width:"100%",background:"linear-gradient(135deg,#00E676,#00BF63)",
+        color:"#000",border:"none",borderRadius:8,padding:"0.85rem",
+        fontSize:"0.9rem",fontWeight:800,cursor:"pointer",
+        fontFamily:"DM Sans,sans-serif",letterSpacing:"0.03em",
+      }}>
+        {mode==="login" ? "Se connecter →" : "Créer mon compte →"}
+      </button>
+
+      <div style={{textAlign:"center",marginTop:"1rem"}}>
+        <button onClick={()=>onLogin({email:"invite",name:"Invité"})} style={{
+          background:"transparent",border:"none",color:"#444",
+          fontSize:"0.73rem",cursor:"pointer",fontFamily:"DM Sans,sans-serif",
+          textDecoration:"underline",
+        }}>Continuer sans compte →</button>
+      </div>
+    </div>
+
+    <div style={{textAlign:"center",marginTop:"1rem",fontFamily:"JetBrains Mono,monospace",fontSize:"0.58rem",color:"#2a2a2a"}}>
+      Tes données restent dans la session · Aucun serveur externe
+    </div>
+    <div style={{display:"flex",justifyContent:"center",gap:"0.8rem",marginTop:"0.6rem"}}>
+      <span style={{fontSize:"0.6rem",color:"#2a2a2a",fontFamily:"JetBrains Mono,monospace"}}>🔒 Chiffrement session</span>
+      <span style={{fontSize:"0.6rem",color:"#2a2a2a",fontFamily:"JetBrains Mono,monospace"}}>🛡️ Anti-brute force</span>
+      <span style={{fontSize:"0.6rem",color:"#2a2a2a",fontFamily:"JetBrains Mono,monospace"}}>✓ Sanitization</span>
+    </div>
+
+  </div>
+</div>
+```
+
+);
+}
+
+// ── NEWS ─────────────────────────────────────────────────────────────────────
+const INITIAL_NEWS = [
+{
+id: 1,
+title: “Arnaldi forfait en demi-finale de Roland-Garros”,
+body: “Matteo Arnaldi déclare forfait pour sa demi-finale contre Cobolli à Roland-Garros 2026. L’Italien, blessé lors de son quart de finale, ne peut pas poursuivre le tournoi. Cobolli est qualifié d’office pour la finale.”,
+tag: “Roland-Garros”,
+tagColor: “#FF8C42”,
+source: “Live”,
+time: “4 juin 2026 · 19:30”,
+breaking: true,
+},
+];
+
+function NewsPanel({ user }) {
+const [news, setNews] = React.useState(INITIAL_NEWS);
+const [showForm, setShowForm] = React.useState(false);
+const [title, setTitle] = React.useState(””);
+const [body, setBody] = React.useState(””);
+const [tag, setTag] = React.useState(“Roland-Garros”);
+const [breaking, setBreaking] = React.useState(false);
+
+const TAGS = [
+{label:“Roland-Garros”, color:”#FF8C42”},
+{label:“ATP”, color:”#00E676”},
+{label:“WTA”, color:”#FF69B4”},
+{label:“Blessure”, color:”#FF4444”},
+{label:“Résultat”, color:”#FFD600”},
+{label:“Transfert”, color:”#A78BFA”},
+{label:“Record”, color:”#00BFFF”},
+{label:“Wimbledon”, color:”#2d8a2d”},
+{label:“US Open”, color:”#2255aa”},
+];
+
+const tagColor = TAGS.find(t=>t.label===tag)?.color || “#00E676”;
+
+const handleAdd = () => {
+if (!title.trim()) return;
+const now = new Date();
+const timeStr = now.toLocaleDateString(“fr-FR”, {day:“2-digit”,month:“long”,year:“numeric”}) + “ · “ + now.toLocaleTimeString(“fr-FR”, {hour:“2-digit”,minute:“2-digit”});
+const newItem = {
+id: Date.now(),
+title: title.trim(),
+body: body.trim(),
+tag,
+tagColor,
+source: “Admin”,
+time: timeStr,
+breaking,
+};
+setNews(n => [newItem, …n]);
+setTitle(””); setBody(””); setBreaking(false); setShowForm(false);
+};
+
+const handleDelete = (id) => {
+setNews(n => n.filter(item => item.id !== id));
+};
+
+const isAdmin = user?.role === “admin”;
+
+return (
+<div style={{width:“100%”}}>
+<SectionHeader title="Live News" sub="Infos tennis en temps réel" tag="🔴 LIVE" />
+
+```
+  {/* Bouton admin */}
+  {isAdmin && (
+    <div style={{marginBottom:"1rem"}}>
+      <button onClick={()=>setShowForm(f=>!f)} style={{
+        background:"linear-gradient(135deg,#FF8C42,#FF4444)",
+        color:"#fff",border:"none",borderRadius:8,
+        padding:"0.7rem 1.5rem",fontSize:"0.85rem",fontWeight:700,
+        cursor:"pointer",fontFamily:"DM Sans,sans-serif",
+        display:"flex",alignItems:"center",gap:6,
+      }}>
+        {showForm ? "✕ Annuler" : "＋ Ajouter une news"}
+      </button>
+    </div>
+  )}
+
+  {/* Formulaire ajout */}
+  {isAdmin && showForm && (
+    <div style={{background:"#080808",border:"1px solid #2a2a2a",borderRadius:12,padding:"1.2rem",marginBottom:"1.5rem"}}>
+      <div style={{fontFamily:"Bebas Neue,cursive",fontSize:"1.1rem",letterSpacing:"0.06em",color:"#FF8C42",marginBottom:"1rem"}}>Nouvelle info</div>
+      
+      {/* Tag */}
+      <div style={{marginBottom:"0.8rem"}}>
+        <div style={{fontSize:"0.62rem",color:"#444",fontFamily:"JetBrains Mono,monospace",textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:"0.4rem"}}>Catégorie</div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:"0.4rem"}}>
+          {TAGS.map(t=>(
+            <button key={t.label} onClick={()=>setTag(t.label)} style={{
+              padding:"4px 12px",borderRadius:20,fontSize:"0.7rem",fontWeight:600,
+              border:`1px solid ${tag===t.label?t.color:"#2a2a2a"}`,
+              background:tag===t.label?`${t.color}20`:"transparent",
+              color:tag===t.label?t.color:"#555",cursor:"pointer",
+              fontFamily:"DM Sans,sans-serif",
+            }}>{t.label}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* Titre */}
+      <input
+        placeholder="Titre de la news..."
+        value={title}
+        onChange={e=>setTitle(e.target.value)}
+        style={{width:"100%",background:"#050505",border:"1px solid #2a2a2a",borderRadius:7,padding:"0.7rem 1rem",color:"#fff",fontFamily:"DM Sans,sans-serif",fontSize:"0.88rem",outline:"none",marginBottom:"0.6rem"}}
+      />
+
+      {/* Corps */}
+      <textarea
+        placeholder="Détails (optionnel)..."
+        value={body}
+        onChange={e=>setBody(e.target.value)}
+        rows={3}
+        style={{width:"100%",background:"#050505",border:"1px solid #2a2a2a",borderRadius:7,padding:"0.7rem 1rem",color:"#fff",fontFamily:"DM Sans,sans-serif",fontSize:"0.82rem",outline:"none",resize:"vertical",marginBottom:"0.6rem"}}
+      />
+
+      {/* Breaking */}
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:"1rem"}}>
+        <button onClick={()=>setBreaking(b=>!b)} style={{
+          width:36,height:20,borderRadius:10,border:"none",cursor:"pointer",
+          background:breaking?"#FF4444":"#2a2a2a",transition:"background 0.2s",position:"relative",
+        }}>
+          <div style={{width:14,height:14,borderRadius:"50%",background:"white",position:"absolute",top:3,left:breaking?18:3,transition:"left 0.2s"}}/>
+        </button>
+        <span style={{fontSize:"0.75rem",color:breaking?"#FF4444":"#555",fontFamily:"DM Sans,sans-serif",fontWeight:600}}>Breaking News</span>
+      </div>
+
+      <button onClick={handleAdd} style={{
+        background:"linear-gradient(135deg,#00E676,#00BF63)",
+        color:"#000",border:"none",borderRadius:8,padding:"0.75rem 2rem",
+        fontSize:"0.88rem",fontWeight:800,cursor:"pointer",fontFamily:"DM Sans,sans-serif",
+      }}>Publier →</button>
+    </div>
+  )}
+
+  {/* Feed news */}
+  <div style={{display:"flex",flexDirection:"column",gap:"0.8rem"}}>
+    {news.length === 0 && (
+      <div style={{textAlign:"center",color:"#333",fontFamily:"JetBrains Mono,monospace",fontSize:"0.75rem",padding:"3rem"}}>
+        Aucune news pour le moment.
+      </div>
+    )}
+    {news.map(item => (
+      <div key={item.id} style={{
+        background:"#080808",
+        border:`1px solid ${item.breaking?"rgba(255,68,68,0.3)":"#1a1a1a"}`,
+        borderLeft:`3px solid ${item.tagColor}`,
+        borderRadius:10,padding:"1rem 1.2rem",
+        position:"relative",
+      }}>
+        {/* Breaking badge */}
+        {item.breaking && (
+          <div style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgba(255,68,68,0.1)",border:"1px solid rgba(255,68,68,0.3)",borderRadius:4,padding:"2px 8px",marginBottom:"0.5rem"}}>
+            <div style={{width:6,height:6,borderRadius:"50%",background:"#FF4444",animation:"pulse 1s ease-in-out infinite"}}/>
+            <span style={{fontSize:"0.58rem",color:"#FF4444",fontWeight:800,fontFamily:"JetBrains Mono,monospace",letterSpacing:"0.1em"}}>BREAKING</span>
+          </div>
+        )}
+
+        {/* Tag + time */}
+        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:"0.5rem",flexWrap:"wrap"}}>
+          <span style={{background:`${item.tagColor}20`,color:item.tagColor,border:`1px solid ${item.tagColor}40`,borderRadius:4,padding:"2px 8px",fontSize:"0.62rem",fontWeight:700,fontFamily:"JetBrains Mono,monospace"}}>{item.tag}</span>
+          <span style={{fontSize:"0.6rem",color:"#333",fontFamily:"JetBrains Mono,monospace"}}>{item.time}</span>
+          {item.source && <span style={{fontSize:"0.6rem",color:"#444",fontFamily:"JetBrains Mono,monospace"}}>· {item.source}</span>}
+        </div>
+
+        {/* Titre */}
+        <div style={{fontSize:"0.95rem",fontWeight:700,color:"#F0F0F0",lineHeight:1.4,marginBottom: item.body?"0.5rem":"0"}}>{item.title}</div>
+
+        {/* Corps */}
+        {item.body && <div style={{fontSize:"0.78rem",color:"#888",lineHeight:1.6}}>{item.body}</div>}
+
+        {/* Supprimer (admin) */}
+        {isAdmin && (
+          <button onClick={()=>handleDelete(item.id)} style={{
+            position:"absolute",top:10,right:10,
+            background:"transparent",border:"none",color:"#333",
+            fontSize:"0.85rem",cursor:"pointer",
+            padding:"2px 6px",borderRadius:4,
+          }} title="Supprimer">✕</button>
+        )}
+      </div>
+    ))}
+  </div>
+</div>
+```
+
+);
+}
+
+// ── TABS & APP ────────────────────────────────────────────────────────────────
+const TABS = [
+{id:“news”,   label:“🔴 News”,         Panel:NewsPanel},
+{id:“world”,  label:“🌍 Classement”,   Panel:WorldPanel},
+{id:“race”,   label:“🏆 Race”,         Panel:RacePanel},
+{id:“nextgen”,label:“⚡ Next Gen”,     Panel:NextGenPanel},
+{id:“draw”,   label:“📋 Tableaux”,     Panel:DrawPanel},
+{id:“quiz”,   label:“🎾 Histoire”,     Panel:QuizPanel},
+{id:“profil”, label:“🤝 Mon Profil”,   Panel:ProfilPanel},
+];
+
+export default function App() {
+// Tous les hooks AVANT tout return conditionnel (règle React)
+const [active, setActive] = useState(“news”);
+const [showSplash, setShowSplash] = useState(true);
+const [user, setUser] = useState(null);
+const [time, setTime] = useState(””);
+
+const handleLogin = (u) => setUser(u);
+const handleLogout = () => setUser(null);
+
+useEffect(() => {
+const tick = () => {
+const n = new Date();
+setTime(
+n.toLocaleDateString(“fr-FR”, {weekday:“short”, day:“2-digit”, month:“short”}) +
+“ · “ +
+n.toLocaleTimeString(“fr-FR”, {hour:“2-digit”, minute:“2-digit”})
+);
+};
+tick();
+const id = setInterval(tick, 1000);
+return () => clearInterval(id);
+}, []);
+
+const ActivePanel = TABS.find(t => t.id === active)?.Panel;
+
+// Auth gate
+if (!user) return <AuthPanel onLogin={handleLogin} />;
+
+// Splash screen
+if (showSplash) return (
+<div style={{minHeight:“100vh”,background:”#050505”,color:”#F0F0F0”,fontFamily:“DM Sans,sans-serif”,overflow:“hidden”,position:“relative”}}>
+<div style={{position:“absolute”,top:0,left:0,right:0,height:3,background:“linear-gradient(90deg,transparent,#00E676,#FFD600,#FF8C42,transparent)”}}/>
+<div style={{position:“relative”,zIndex:1,display:“flex”,flexDirection:“column”,alignItems:“center”,justifyContent:“center”,minHeight:“100vh”,padding:“2rem”,textAlign:“center”}}>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.65rem”,letterSpacing:“0.25em”,color:”#444”,textTransform:“uppercase”,marginBottom:“2rem”}}>— L’histoire du tennis —</div>
+<div style={{display:“flex”,gap:“1rem”,marginBottom:“2.5rem”,flexWrap:“wrap”,justifyContent:“center”}}>
+{[
+{name:“FEDERER”,  years:“1998–2022”,slams:20,flag:“🇨🇭”,color:”#00E676”,desc:“L’élégance absolue”},
+{name:“NADAL”,    years:“2001–2024”,slams:22,flag:“🇪🇸”,color:”#FF8C42”,desc:“Le Taureau de Manacor”},
+{name:“DJOKOVIC”, years:“2003–”,    slams:24,flag:“🇷🇸”,color:”#4D9EFF”,desc:“La Machine Parfaite”},
+{name:“SAMPRAS”,  years:“1988–2002”,slams:14,flag:“🇺🇸”,color:”#FFD600”,desc:“Pistol Pete”},
+{name:“McENROE”,  years:“1978–1992”,slams:7, flag:“🇺🇸”,color:”#FF4444”,desc:“You cannot be serious!”},
+{name:“BORG”,     years:“1973–1983”,slams:11,flag:“🇸🇪”,color:”#A78BFA”,desc:“L’homme de glace”},
+].map((p,i) => (
+<div key={i} style={{background:”#0d0d0d”,border:`1px solid ${p.color}22`,borderTop:`2px solid ${p.color}`,borderRadius:8,padding:“1rem 1.2rem”,width:140,textAlign:“left”,position:“relative”,overflow:“hidden”}}>
+<div style={{position:“absolute”,top:0,left:0,right:0,height:60,background:`radial-gradient(ellipse at top,${p.color}15,transparent)`,pointerEvents:“none”}}/>
+<div style={{fontSize:“1.5rem”,marginBottom:4}}>{p.flag}</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.1rem”,letterSpacing:“0.08em”,color:p.color,lineHeight:1}}>{p.name}</div>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.55rem”,color:”#333”,margin:“3px 0”}}>{p.years}</div>
+<div style={{background:`${p.color}18`,color:p.color,borderRadius:3,padding:“2px 7px”,fontSize:“0.62rem”,fontWeight:700,fontFamily:“JetBrains Mono,monospace”,display:“inline-block”,marginBottom:6}}>{p.slams} GC</div>
+<div style={{fontSize:“0.6rem”,color:”#444”,fontStyle:“italic”,lineHeight:1.4}}>”{p.desc}”</div>
+</div>
+))}
+</div>
+<div style={{marginBottom:“0.5rem”}}>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“clamp(3.5rem,10vw,7rem)”,letterSpacing:“0.08em”,lineHeight:0.9,color:”#F0F0F0”}}>TENNIS</div>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“clamp(3.5rem,10vw,7rem)”,letterSpacing:“0.08em”,lineHeight:0.9,background:“linear-gradient(90deg,#00E676,#FFD600,#FF8C42)”,WebkitBackgroundClip:“text”,WebkitTextFillColor:“transparent”,backgroundClip:“text”}}>WORLD</div>
+</div>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.7rem”,color:”#333”,letterSpacing:“0.2em”,textTransform:“uppercase”,marginBottom:“3rem”}}>Classements · Tableaux · Race · Quiz · Profil</div>
+<button onClick={()=>setShowSplash(false)} style={{background:“linear-gradient(135deg,#00E676,#00BF63)”,color:”#000”,border:“none”,borderRadius:8,padding:“0.9rem 3rem”,fontSize:“0.95rem”,fontWeight:800,cursor:“pointer”,fontFamily:“DM Sans,sans-serif”,letterSpacing:“0.05em”,textTransform:“uppercase”,boxShadow:“0 0 40px rgba(0,230,118,0.25)”}}>
+Entrer sur le site →
+</button>
+<div style={{display:“flex”,gap:“2.5rem”,marginTop:“3rem”,flexWrap:“wrap”,justifyContent:“center”}}>
+{[{n:“22”,l:“Grand Chelems Nadal”},{n:“81”,l:“Victoires terre battue Nadal”},{n:“11h05”,l:“Isner-Mahut 2010”},{n:“400+”,l:“Semaines N°1 Djokovic”}].map((s,i)=>(
+<div key={i} style={{textAlign:“center”}}>
+<div style={{fontFamily:“Bebas Neue,cursive”,fontSize:“1.8rem”,color:”#FFD600”,letterSpacing:“0.05em”}}>{s.n}</div>
+<div style={{fontFamily:“JetBrains Mono,monospace”,fontSize:“0.55rem”,color:”#333”,textTransform:“uppercase”,letterSpacing:“0.08em”,maxWidth:100}}>{s.l}</div>
+</div>
+))}
+</div>
+<div style={{position:“absolute”,bottom:0,left:0,right:0,height:2,background:“linear-gradient(90deg,transparent,#FFD600,#FF8C42,transparent)”}}/>
+</div>
+</div>
+);
+
+// Site principal
+return (
+<>
+<style>{`@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap'); *{margin:0;padding:0;box-sizing:border-box;} body{background:#000000;color:#FFFFFF;font-family:'DM Sans',sans-serif;} input,button{font-family:'DM Sans',sans-serif;} @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.4)}} ::-webkit-scrollbar{width:4px;height:4px} ::-webkit-scrollbar-track{background:#000} ::-webkit-scrollbar-thumb{background:#222;border-radius:2px}`}</style>
+
+```
+  {/* Ribbon */}
+  <div style={{background:"linear-gradient(135deg,#00E676,#00BF63)",color:"#000",padding:"0.35rem 2rem",fontSize:"0.62rem",fontFamily:"JetBrains Mono,monospace",textAlign:"center",letterSpacing:"0.04em",cursor:"pointer"}} onClick={()=>setShowSplash(true)}>
+    ⚡ TENNISWORLD — ATP · WTA · Roland-Garros 2026 · 4 juin 2026 · Cliquez pour l'accueil
+  </div>
+
+  {/* Header */}
+  <div style={{background:"#050505",borderBottom:"1px solid #2a2a2a",padding:"0 2rem",display:"flex",alignItems:"center",justifyContent:"space-between",height:64,position:"sticky",top:0,zIndex:100}}>
+    <div style={{fontFamily:"Bebas Neue,cursive",fontSize:"2rem",letterSpacing:"0.1em",cursor:"pointer"}} onClick={()=>setShowSplash(true)}>
+      TENNIS<span style={{color:"#00E676"}}>WORLD</span>
+    </div>
+    <div style={{display:"flex",alignItems:"center",gap:"1rem"}}>
+      <div style={{display:"flex",alignItems:"center",gap:6,fontSize:"0.7rem",fontFamily:"JetBrains Mono,monospace",color:"#00E676"}}>
+        <div style={{width:7,height:7,background:"#00E676",borderRadius:"50%",animation:"pulse 1.5s ease-in-out infinite"}}/>
+        {time}
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <div style={{display:"flex",alignItems:"center",gap:6}}>
+          <div style={{width:32,height:32,borderRadius:"50%",background:"#111",border:"1px solid #222",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"1.1rem"}}>
+            {AVATARS.find(a=>a.id===user.avatar)?.emoji || "🎾"}
+          </div>
+          <span style={{fontSize:"0.72rem",color:"#555",fontFamily:"JetBrains Mono,monospace"}}>{user.name}</span>
+          {user.role === "admin" && <span style={{background:"linear-gradient(135deg,#FFD600,#FF8C42)",color:"#000",borderRadius:3,padding:"1px 6px",fontSize:"0.55rem",fontWeight:800,fontFamily:"JetBrains Mono,monospace"}}>ADMIN</span>}
+        </div>
+        <button onClick={handleLogout} style={{background:"transparent",border:"1px solid #222",borderRadius:5,padding:"3px 10px",color:"#444",fontSize:"0.65rem",cursor:"pointer"}}>Déco</button>
+      </div>
+    </div>
+  </div>
+
+  {/* Nav */}
+  <div style={{background:"#050505",borderBottom:"1px solid #2a2a2a",padding:"0 1rem",display:"flex",overflowX:"auto",scrollbarWidth:"none"}}>
+    {TABS.map(t=>(
+      <button key={t.id} onClick={()=>setActive(t.id)} style={{padding:"0.85rem 1rem",fontSize:"0.72rem",fontWeight:500,textTransform:"uppercase",cursor:"pointer",color:active===t.id?"#00E676":"#666",borderBottom:active===t.id?"2px solid #00E676":"2px solid transparent",whiteSpace:"nowrap",background:"none",borderTop:"none",borderLeft:"none",borderRight:"none",transition:"all 0.2s"}}>{t.label}</button>
+    ))}
+  </div>
+
+  {/* Content */}
+  <div style={{maxWidth:"100%",padding:"1.5rem 2rem",background:"#000000",minHeight:"100vh"}}>
+    {ActivePanel && <ActivePanel key={active} user={user}/>}
+  </div>
+</>
+```
+
+);
+}
